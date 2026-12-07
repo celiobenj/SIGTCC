@@ -13,6 +13,12 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 - DF-06-01 (CT-06-17): validade dos Membros Externos depois do cancelamento da sessão. Verificado:
   as validades diferentes seguem a US-06 (fluxos C e F), sem mudança de código. Teste de
   regressão acrescentado pelo cancelamento da Defesa.
+- DF-12-01 (CT-12-10): em Alterar senha e Redefinir senha, com Nova Senha inválida, a regra "A
+  senha deve ter de 8 a 64 caracteres, com ao menos 1 letra e 1 número" aparece uma vez só, como
+  erro; a dica de um campo some só quando repete o erro dele.
+- DF-11-01 (CT-11-01): botão próprio de mostrar/ocultar a senha, igual em todos os navegadores, no
+  login, na ativação, no Alterar senha, no Redefinir senha e no "Sua senha" da Gestão de Contas; o
+  ícone nativo do navegador fica desligado.
 
 ## [v0.3.1] - 11/11/2026 - Hotfix: migração dos descritores no Render
 
