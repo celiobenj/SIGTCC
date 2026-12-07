@@ -2,9 +2,10 @@
 
 Limites do dicionário 3.5.8 e 3.5.9: Pauta e Metas até 2.000 caracteres, comentário até 1.000;
 acima do limite, a MO-19; campo em branco, a M-14 (campo destacado). A Data do Encontro não pode
-ser futura (comparada com `timezone.now().date()`, porque `USE_TZ=False`).
+ser futura (comparada com `timezone.now().date()`, porque `USE_TZ=False`). data-limite-msg leva a
+MO-19 ao contador.js, que a mostra junto ao campo quando o contador chega a 0 (FR-055; Q-163).
 
-[US-19][RBN-CAD-11.1][RBN-CAD-11.2][FR-021][FR-024]
+[US-19][RBN-CAD-11.1][RBN-CAD-11.2][FR-021][FR-024][FR-055]
 """
 
 from django import forms
@@ -33,13 +34,25 @@ class AtaForm(FormularioSigtcc):
         label="Pauta Discutida",
         max_length=LIMITE_PAUTA,
         error_messages={"max_length": mensagens.MO19_PAUTA},
-        widget=forms.Textarea(attrs={"rows": 5, "data-contador": LIMITE_PAUTA}),
+        widget=forms.Textarea(
+            attrs={
+                "rows": 5,
+                "data-contador": LIMITE_PAUTA,
+                "data-limite-msg": mensagens.MO19_PAUTA,
+            }
+        ),
     )
     metas = forms.CharField(
         label="Metas Acordadas",
         max_length=LIMITE_METAS,
         error_messages={"max_length": mensagens.MO19_METAS},
-        widget=forms.Textarea(attrs={"rows": 5, "data-contador": LIMITE_METAS}),
+        widget=forms.Textarea(
+            attrs={
+                "rows": 5,
+                "data-contador": LIMITE_METAS,
+                "data-limite-msg": mensagens.MO19_METAS,
+            }
+        ),
     )
 
     def clean_data(self):
@@ -63,5 +76,11 @@ class ComentarioForm(FormularioSigtcc):
         label="Comentário",
         max_length=LIMITE_COMENTARIO,
         error_messages={"max_length": mensagens.MO19_COMENTARIO},
-        widget=forms.Textarea(attrs={"rows": 4, "data-contador": LIMITE_COMENTARIO}),
+        widget=forms.Textarea(
+            attrs={
+                "rows": 4,
+                "data-contador": LIMITE_COMENTARIO,
+                "data-limite-msg": mensagens.MO19_COMENTARIO,
+            }
+        ),
     )

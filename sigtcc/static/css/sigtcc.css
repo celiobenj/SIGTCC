@@ -88,6 +88,8 @@ p.pg-sub { color: var(--texto2); margin: 0 0 20px; }
 .campo { margin-bottom: 16px; }
 .campo label { display: block; font-size: 12px; color: var(--texto2); margin-bottom: 4px; font-weight: 500; }
 .campo .dica { font-size: 12px; color: var(--texto3); margin-top: 3px; }
+/* Contador no limite (static/js/contador.js; spec 006 FR-055; Q-163). [US-19][US-45] */
+.campo .dica.contador.esgotado { color: var(--vermelho); font-weight: 500; }
 /* Campos de qualquer formulário dentro de .campo recebem o visual, sem classe extra. */
 .inp, .campo :is(input:not([type=checkbox]):not([type=radio]), select, textarea) { width: 100%; min-height: 44px; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 4px; background: var(--fundo2); }
 .campo :is(input, select, textarea):hover { background: #f1f3f4; }
