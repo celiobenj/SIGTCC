@@ -63,6 +63,7 @@ pendente e o de Lic. Comp., cuja sessão foi cancelada. Sessões existentes: uma
 | g | Como Renata, agendar o TCC com troca pendente | sessão Agendada; o pedido de troca é cancelado e o aluno e o docente indicado são avisados (US-24 fluxo A) |
 | h | Como Eduardo, abrir a aba Defesas da turma SI-TCC1 e agendar um dos TCCs; como Roberto, abrir `/defesas/agendar/?tcc=<id>` de um TCC de SI | Eduardo agenda; Roberto vê "Este TCC não pode ser agendado por você" (US-21 E7) |
 | i | Como Renata, abrir a sessão Agendada (de Thaís) → "Alterar banca", trocar o 2º Avaliador, informar Justificativa | troca gravada; avisos a quem entra, a quem sai e ao aluno (US-23 C) |
+| i2 | No "Alterar banca", informar a Justificativa, acionar "O Membro Externo não está na lista? Cadastrar" com o foco no Suplente, cadastrar e salvar | volta ao "Alterar banca" com os avaliadores e a Justificativa mantidos e o novo Membro Externo no Suplente (DF-23-01) |
 | j | Como Simone, abrir a sessão Em Andamento → "Acionar suplente", escolher o 2º Avaliador e informar Justificativa | Sandra assume como titular; evento no histórico (US-23 D) |
 | k | Como a Secretaria de Eng. Comp., abrir a sessão Reagendada → "Reagendar" para outra data, e depois "Cancelar sessão" de outra | status Reagendada/Cancelada; TCC continua Apto; avisos (US-24 B e C) |
 | l | Abrir "Histórico" de uma sessão | linha do tempo com responsável, horários anterior e novo e justificativa; "Sistema" no início automático (US-40) |

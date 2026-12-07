@@ -45,8 +45,18 @@ PERFIS_QUE_AGENDAM = ("orientador", "professor_disciplina")
 # Campo do formulário de cada papel apontado pelo serviço (US-23 E2). [US-23][RBN-DEF-02.1]
 CAMPOS_DA_BANCA = {papel: campo for campo, papel in CAMPOS_DO_FORMULARIO.items()}
 
-# Campos do agendamento que voltam preenchidos do cadastro rápido do Membro Externo.
-CAMPOS_QUE_VOLTAM = ("tcc", "data", "h_inicio", "formato", "local", "link", *CAMPOS_DO_FORMULARIO)
+# Campos do agendamento e do "Alterar banca" que voltam preenchidos do cadastro rápido do
+# Membro Externo (a justificativa é do "Alterar banca", DF-23-01). [US-23][FR-010][FR-011]
+CAMPOS_QUE_VOLTAM = (
+    "tcc",
+    "data",
+    "h_inicio",
+    "formato",
+    "local",
+    "link",
+    "justificativa",
+    *CAMPOS_DO_FORMULARIO,
+)
 
 
 @perfil_requerido()
@@ -304,14 +314,18 @@ def _erro_no_formulario(form, erro):
 def alterar_banca(request, def_id):
     """ "Alterar banca" (US-23 C): só quem pode agendar o TCC, com a sessão Agendada ou
     Reagendada (senão M-02). Recusas (E3 a E7 e conflito, US-22 E) voltam ao formulário sem
-    gravar; sucesso volta à sessão com a MD-09.
-    [US-23][US-22][RBN-DEF-02.4][RBN-DEF-03.1][FR-011][FR-012][FR-015]
+    gravar; sucesso volta à sessão com a MD-09. Tem o atalho do cadastro rápido do Membro
+    Externo, como o agendamento (US-23 B; DF-23-01): na volta, os campos trazidos na query e o
+    membro recém-cadastrado substituem a banca atual nos valores iniciais.
+    [US-23][US-22][RBN-DEF-02.3][RBN-DEF-02.4][RBN-DEF-03.1][FR-010][FR-011][FR-012][FR-015]
     """
     registro = sessao_ou_404(def_id)
     if not permissoes_defesa.pode_alterar_banca(request.user, registro):
         raise PermissionDenied
     banca = services_defesa.banca_por_papel(registro)
-    form = AlterarBancaForm(request.POST or None, sessao=registro, banca=banca)
+    form = AlterarBancaForm(
+        request.POST or None, sessao=registro, banca=banca, initial=_iniciais(request)
+    )
     if request.method == "POST" and form.is_valid():
         nova = form.nova_banca()
         presidente = id_valido(request.POST.get("presidente", ""))  # [Q-153]
@@ -326,7 +340,13 @@ def alterar_banca(request, def_id):
         else:
             messages.success(request, mensagens.MD09_BANCA_ALTERADA)
             return redirect("defesa:sessao", def_id=registro.pk)
-    contexto = {"form": form, "sessao": registro, "presidente": form.presidente}
+    contexto = {
+        "form": form,
+        "sessao": registro,
+        "presidente": form.presidente,
+        "url_cadastrar_externo": _atalho_do_externo(request),
+        "texto_cadastrar_externo": mensagens.LINK_CADASTRAR_EXTERNO,
+    }
     return render(request, "defesa/form_alterar_banca.html", contexto)
 
 

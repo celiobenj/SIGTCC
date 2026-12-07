@@ -292,12 +292,13 @@ class AlterarBancaForm(forms.Form):
     justificativa = JustificativaField()
 
     def __init__(self, *args, sessao, banca, **kwargs):
-        """`banca` = composição atual ({papel: Usuarios}), para os valores iniciais.
-        [US-23][RBN-DEF-02.4]
+        """`banca` = composição atual ({papel: Usuarios}), para os valores iniciais. O `initial`
+        recebido (volta do cadastro rápido do Membro Externo, DF-23-01) vale por cima dela.
+        [US-23][RBN-DEF-02.3][RBN-DEF-02.4][FR-010]
         """
-        kwargs.setdefault(
-            "initial", {campo: banca.get(papel) for campo, papel in CAMPOS_DA_BANCA.items()}
-        )
+        iniciais = {campo: banca.get(papel) for campo, papel in CAMPOS_DA_BANCA.items()}
+        iniciais.update(kwargs.pop("initial", None) or {})
+        kwargs["initial"] = iniciais
         super().__init__(*args, **kwargs)
         orientacao = orientacao_dos_tccs([sessao.def_tcc]).get(sessao.def_tcc_id, ("", set()))
         self.presidente = banca.get(PapelBanca.ORIENTADOR_PRESIDENTE)

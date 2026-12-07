@@ -529,7 +529,8 @@ outras histórias.
 - **FR-010** [RBN-DEF-02.3]: O sistema MUST permitir, a partir do campo de 1º/2º Avaliador ou
   Suplente, o cadastro rápido de um Membro Externo ausente da lista (Nome Completo, E-mail,
   Titulação, Instituição de Origem), gravando a conta "Aguardando Ativação" e deixando-a disponível
-  no campo que estava sendo preenchido.
+  no campo que estava sendo preenchido. O atalho vale no agendamento e no "Alterar banca" (FR-011),
+  e a volta mantém os demais campos já preenchidos, inclusive a Justificativa (DF-23-01).
 - **FR-011** [RBN-DEF-02.4]: O sistema MUST permitir, com a sessão "Agendada" ou "Reagendada", que
   o perfil autorizado a agendar o TCC (FR-003: Orientador em Engenharia de Computação, Professor
   da Disciplina em Sistemas de Informação e Licenciatura em Computação) altere o 1º Avaliador, o
