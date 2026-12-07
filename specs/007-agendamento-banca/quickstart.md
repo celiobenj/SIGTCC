@@ -55,6 +55,7 @@ pendente e o de Lic. Comp., cuja sessão foi cancelada. Sessões existentes: uma
 | # | Ação | Resultado esperado |
 |---|---|---|
 | a | Como Adriana, "Defesas" → "Agendar defesa" | lista TCC só com o orientando Apto; o orientando não Apto não aparece; nota de 15/20 minutos (US-21) |
+| a2 | Abrir "Defesas" como Eduardo, Gilberto, Roberto e Tânia | Eduardo e Gilberto veem "Agendar defesa"; Roberto (Orientador de Sist. Inf.) e Tânia (docente de Lic. Comp., sem turma) não veem (DF-21-02) |
 | b | Preencher Data futura, Horário 14:00, Formato Presencial, Local "Laboratório LSI"; trocar o Formato para Remota e voltar | o campo do outro formato some e é limpo; dica da reserva de 1 hora (US-21 cenários 3 e 5) |
 | c | Na seção Banca: Orientador (Presidente) já preenchido e bloqueado; escolher Henrique como 1º Avaliador e conferir as listas do 2º Avaliador e do Suplente | o Presidente e o coorientador não aparecem; o já escolhido some das listas seguintes (US-23 cenários 2 e 3) |
 | d | Acionar "O Membro Externo não está na lista? Cadastrar" com o foco no Suplente, cadastrar e salvar | volta ao formulário com os campos preenchidos e o novo Membro Externo no Suplente (US-23 cenário 5) |

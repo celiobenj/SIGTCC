@@ -503,7 +503,11 @@ outras histórias.
 - **FR-003** [RBN-DEF-01.3]: O sistema MUST restringir quem pode agendar conforme o curso do TCC:
   só o Orientador em Engenharia de Computação; só o Professor da Disciplina em Sistemas de
   Informação e Licenciatura em Computação; e MUST restringir a ação a TCCs "Apto para Defesa" sem
-  outra sessão "Agendada", "Reagendada" ou "Em Andamento".
+  outra sessão "Agendada", "Reagendada" ou "Em Andamento". O botão "Agendar defesa" da tela
+  Defesas MUST aparecer só para quem agenda em algum curso por essa regra, em turma ativa
+  (orientação ativa em Engenharia de Computação; Professor da Disciplina em Sistemas de
+  Informação e Licenciatura em Computação), mesmo sem TCC "Apto para Defesa", para a E2 da US-21
+  continuar alcançável (DF-21-02, CT-21-27).
 - **FR-004** [RBN-DEF-01.1]: O sistema MUST limpar o campo Local ou Link da Videochamada já
   preenchido quando o Formato da Sessão for trocado, exibindo o campo correspondente ao novo
   formato.

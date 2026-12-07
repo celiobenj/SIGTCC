@@ -39,9 +39,6 @@ from sigtcc.apps.defesa.forms_defesa import (
 from sigtcc.apps.defesa.models import Defesas
 from sigtcc.apps.defesa.templatetags.defesa_tags import lugar
 
-# Perfis que veem o botão "Agendar defesa" (quem pode agendar em algum curso, RBN-DEF-01.3).
-PERFIS_QUE_AGENDAM = ("orientador", "professor_disciplina")
-
 # Campo do formulário de cada papel apontado pelo serviço (US-23 E2). [US-23][RBN-DEF-02.1]
 CAMPOS_DA_BANCA = {papel: campo for campo, papel in CAMPOS_DO_FORMULARIO.items()}
 
@@ -88,7 +85,8 @@ def defesas(request):
         "mostra_curso": gestao,
         "cursos": Cursos.objects.order_by("cur_nome") if gestao else [],
         "curso": curso,
-        "pode_agendar": tem_perfil(request.user, *PERFIS_QUE_AGENDAM),
+        # Só quem agenda em algum curso (RBN-DEF-01.3; DF-21-02). [US-21][FR-003]
+        "pode_agendar": permissoes_defesa.agenda_em_algum_curso(request.user),
         "url_agendar": reverse("defesa:agendar"),
         # Spec 009 (IC-06): botão "Agenda de defesas (PDF)", com a query string atual.
         # [US-30][RBN-DEF-08.1]

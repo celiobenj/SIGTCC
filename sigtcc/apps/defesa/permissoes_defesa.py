@@ -11,6 +11,8 @@ ocorrências e da agenda (research B2).
 
 from sigtcc.apps.cadastro import services_orientacao, services_turmas
 from sigtcc.apps.cadastro.cargas import CURSO_ENG_COMPUTACAO
+from sigtcc.apps.cadastro.choices import StatusOrientacao, StatusTurma
+from sigtcc.apps.cadastro.models import Orientacoes, Turmas
 from sigtcc.apps.cadastro.permissoes import especializacao, tem_perfil, tipo_conta
 from sigtcc.apps.cadastro.services_turmas import STATUS_SESSAO_ATIVA
 from sigtcc.apps.defesa.choices import PapelBanca, StatusSessao
@@ -27,6 +29,27 @@ def pode_agendar(usuario, tcc):
     if tcc.tcc_tur.tur_cur.cur_nome == CURSO_ENG_COMPUTACAO:
         return services_orientacao.e_orientador_atual(usuario, tcc)
     return tcc.tcc_tur.tur_doc_id == usuario.pk
+
+
+def agenda_em_algum_curso(usuario):
+    """Botão "Agendar defesa" da tela Defesas (DF-21-02): a regra de pode_agendar em algum TCC de
+    turma ativa, sem exigir TCC "Apto para Defesa" (a E2 da US-21 continua alcançável): em
+    Engenharia de Computação, orientação ativa; em Sistemas de Informação e Licenciatura em
+    Computação, Professor da Disciplina da turma.
+    [US-21][RBN-DEF-01.3][FR-003]
+    """
+    orienta_em_engenharia = Orientacoes.objects.filter(
+        ori_doc_id=usuario.pk,
+        ori_status=StatusOrientacao.ATIVA,
+        ori_tcc__tcc_tur__tur_status=StatusTurma.ATIVA,
+        ori_tcc__tcc_tur__tur_cur__cur_nome=CURSO_ENG_COMPUTACAO,
+    ).exists()
+    return (
+        orienta_em_engenharia
+        or Turmas.objects.filter(tur_doc_id=usuario.pk, tur_status=StatusTurma.ATIVA)
+        .exclude(tur_cur__cur_nome=CURSO_ENG_COMPUTACAO)
+        .exists()
+    )
 
 
 def pode_alterar_banca(usuario, sessao):
