@@ -108,6 +108,12 @@ p.pg-sub { color: var(--texto2); margin: 0 0 20px; }
 .alerta.aviso { background: var(--amarelo-claro); color: #7a4a00; }
 .alerta.erro { background: var(--vermelho-claro); color: var(--vermelho); }
 .alerta.sucesso { background: var(--verde-claro); color: var(--verde); }
+/* DF-62-02: comentário longo (sem espaços) passava da largura do card da ata. O .texto é item
+   flex e, com min-width: auto, não encolhia abaixo da maior palavra; agora encolhe, quebra em
+   qualquer ponto só quando a palavra não cabe e mantém os parágrafos digitados (pre-line). Pauta
+   e Metas da ata recebem a mesma quebra. Só vale dentro da tela de atas. [US-19][RBN-CAD-11.2] */
+.alerta.comentario .texto { min-width: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.ata .dado > div { min-width: 0; overflow-wrap: anywhere; }
 
 /* ===================== Cartões, dados e tabelas ===================== */
 .cartao { border: 1px solid var(--borda); border-radius: 10px; padding: 14px 16px; background: #fff; margin-bottom: 16px; }
