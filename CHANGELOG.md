@@ -4,6 +4,16 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 
 ## [Não lançado]
 
+### Corrigido
+
+- DF-54-01 (CT-54-10): alteração do E-mail Institucional da Secretaria pelo Coordenador com "Sua
+  senha" errada. Verificado: o sistema já recusa com "Senha incorreta" (MC-11) e não grava; o
+  defeito não se reproduziu. Teste de regressão acrescentado (senha errada, senha certa e
+  alteração sem trocar o e-mail).
+- DF-06-01 (CT-06-17): validade dos Membros Externos depois do cancelamento da sessão. Verificado:
+  as validades diferentes seguem a US-06 (fluxos C e F), sem mudança de código. Teste de
+  regressão acrescentado pelo cancelamento da Defesa.
+
 ## [v0.3.1] - 11/11/2026 - Hotfix: migração dos descritores no Render
 
 ### Corrigido
