@@ -1,4 +1,4 @@
-# [Feat-04] Corrigir defeitos da execução de testes (DF-54-01, DF-06-01)
+# [Feat-04] Testes de regressão dos defeitos DF-54-01 e DF-06-01 (US-03, US-06)
 
 **Origem:** `bugfix/feat-04-correcoes-testes` -> **Destino:** `develop` (merge `--no-ff`, PGCS 6.4)
 
@@ -51,29 +51,31 @@ Essa regra está em `services_contas._validade_pelas_bancas`. O `cancelar()` de
 | `74a90ab` | docs(feat-04): adicionar guia de correcao dos testes |
 | `d7b3b64` | test(feat-04): cobrir a troca de e-mail da secretaria pelo gestor |
 | `f3c9520` | test(feat-04): cobrir a validade dos membros no cancelamento |
-| (este) | docs(feat-04): preparar o pr e o changelog da correcao dos testes |
+| `f9703e6` | docs(feat-04): preparar o pr e o changelog da correcao dos testes |
+| (este) | docs(feat-04): ajustar o titulo e a evidencia do pr |
 
 ### 2. Rastreabilidade com o Projeto
 
 * **Feature Impactada:** Feature 04 – Gestão de Contas (spec 002)
 * **Histórias de Usuário Atendidas:** US-03 (alteração da Secretaria, A5; RBN-CAD-02.2; FR-008)
-  e US-06 (validade do Membro Externo, fluxos C, D e F; RBN-CAD-03.3)
+  e US-06 (validade do Membro Externo, fluxos C, D e F; RBN-CAD-03.3; cancelamento da US-24,
+  RBN-DEF-03.3)
 * **Cartão no Trello:** (preencher)
 
 ### 3. Checklist Técnico da Equipe (Definition of Done)
 
-- [x] Lint aprovado: `pre-commit` (isort, black `--line-length 100`, flake8 `--max-line-length 100`)
-  nos arquivos alterados, sem ocorrências.
+- [x] O código foi aprovado na verificação completa do pre-commit (`pre-commit run --all-files`):
+  isort, black e flake8 sem ocorrências.
 - [x] Não há variáveis, imports ou trechos de código não utilizados (flake8 limpo).
 - [x] Nenhuma migração criada ou alterada.
 - [x] Os arquivos `.env` e os diretórios `sigtcc/media/` e `staticfiles/` NÃO foram adicionados ao Git.
 - [x] Sem mudança de interface (só testes e documentação).
-- [ ] Rodar a etapa 2A.5 do guia antes do push: rebase na `develop`, `python manage.py test`,
-  `pre-commit run --all-files` e `makemigrations --check`.
+- [x] Branch em dia com a `develop` (`9529436`, sem rebase); `pre-commit run --all-files` e
+  `makemigrations --check` ("No changes detected") em 07/12/2026. A suíte inteira
+  (`python manage.py test`) fica para a etapa 2A.5 do guia, antes do push.
 
 **Testes automatizados:** `python manage.py test sigtcc.apps.cadastro --noinput` em 07/12/2026:
-1145 testes, todos passando, antes do teste do DF-06-01; os 28 testes de `test_us06_validade.py`
-passam com o teste novo. Testes novos:
+1146 testes, todos passando (inclui os 5 testes novos). Testes novos:
 - `test_us03_secretarias.TrocaDeEmailDaSecretariaTest` (4): senha errada com e-mail novo não grava
   e mostra "Senha incorreta"; senha certa grava os outros campos e envia o link de confirmação
   (MC-12); sem trocar o e-mail, a senha não é pedida; o formulário de alteração tem "Sua senha".
@@ -84,10 +86,10 @@ passam com o teste novo. Testes novos:
 ### 4. Evidência da Validação Manual (Critérios de Aceite das USs)
 
 - [x] DF-54-01: CT-54-10 reexecutado com os dados do `popular_demo` (banco separado), OK: "Senha
-  incorreta" e o e-mail não muda. Falta refazer na tela, digitando a senha sem deixar o navegador
-  preencher (etapa 2A.4).
+  incorreta" e o e-mail não muda. Pendente: refazer na tela, digitando a senha sem deixar o navegador
+  preencher (etapa 2A.4; Q-158).
 - [x] DF-06-01: CT-06-17 reexecutado pelo teste automatizado, OK: as validades seguem a US-06,
-  fluxos C e F. O CT-06-17 deve ser revisto com essa regra.
+  fluxos C e F. O CT-06-17 deve ser revisto com essa regra (Q-159).
 
 **Planilha de defeitos:** DF-54-01 "Não reproduzido"; DF-06-01 "Não é defeito".
 
