@@ -4,6 +4,17 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 
 ## [Não lançado]
 
+### Adicionado
+
+- Testes de regressão dos defeitos da execução de testes de sistema da feat-04 (spec 002), sem
+  mudança de comportamento:
+  - DF-54-01 (CT-54-10), não reproduzido: a alteração do E-mail Institucional da Secretaria pelo
+    Coordenador já pedia "Sua senha" e recusava a senha errada com "Senha incorreta" (MC-11);
+    o teste cobre senha errada, senha certa e alteração sem trocar o e-mail.
+  - DF-06-01 (CT-06-17), não é defeito: ao cancelar a sessão, cada Membro Externo da banca tem a
+    validade recalculada pela US-06 (fluxos C e F); o teste passa pelo cancelamento da Defesa
+    com um membro só na sessão cancelada e outro também numa sessão válida.
+
 ## [v0.3.1] - 11/11/2026 - Hotfix: migração dos descritores no Render
 
 ### Corrigido
