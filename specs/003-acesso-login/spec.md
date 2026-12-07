@@ -540,7 +540,9 @@ de ativação funciona chamada de fora das telas desta feature.
   e, em "Ativar conta", exigir senha de 8 a 64 caracteres com ao menos 1 letra (A–Z, maiúscula ou
   minúscula; letras acentuadas são aceitas, mas não contam como essa letra, Q17) e 1 número,
   aceitando caracteres especiais ("A senha deve ter de 8 a 64 caracteres, com
-  ao menos 1 letra e 1 número"), e confirmação idêntica ("As senhas não conferem").
+  ao menos 1 letra e 1 número"), e confirmação idêntica ("As senhas não conferem"). A regra aparece
+  como dica do campo; quando é ela o erro, aparece só uma vez, como erro (DF-12-01, CT-12-10; vale
+  na ativação, no Alterar senha e no Redefinir senha).
 - **FR-005**: Ao ativar, o sistema DEVE gravar a senha só como hash, mudar o Status da Conta de
   'Aguardando Ativação' para 'Ativa', invalidar o link e levar à tela de login com "Conta ativada".
 - **FR-006**: Cada novo pedido de primeiro acesso ou reenvio DEVE invalidar os links de ativação
