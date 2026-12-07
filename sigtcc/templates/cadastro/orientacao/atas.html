@@ -28,7 +28,7 @@
     <div class="dado"><span>Pauta Discutida</span><div style="white-space:pre-wrap">{{ linha.ata.enc_pauta }}</div></div>
     <div class="dado"><span>Metas Acordadas</span><div style="white-space:pre-wrap">{{ linha.ata.enc_metas }}</div></div>
     {% for c in linha.comentarios %}
-    <div class="alerta info" style="margin:6px 0 0"><span class="ms">comment</span><span class="texto">{{ c.com_texto }}<br><small>{{ c.com_usu.usu_nome }} · {{ c.com_data_hora|date:"d/m/Y H:i" }}</small></span></div>
+    <div class="alerta info comentario" style="margin:6px 0 0"><span class="ms">comment</span><span class="texto">{{ c.com_texto }}<br><small>{{ c.com_usu.usu_nome }} · {{ c.com_data_hora|date:"d/m/Y H:i" }}</small></span></div>
     {% endfor %}
     {% if linha.url_editar or linha.url_comentar %}
     <div class="flex mt16">
@@ -51,7 +51,7 @@
     <div class="dado"><span>Pauta Discutida</span><div style="white-space:pre-wrap">{{ linha.ata.enc_pauta }}</div></div>
     <div class="dado"><span>Metas Acordadas</span><div style="white-space:pre-wrap">{{ linha.ata.enc_metas }}</div></div>
     {% for c in linha.comentarios %}
-    <div class="alerta info" style="margin:6px 0 0"><span class="ms">comment</span><span class="texto">{{ c.com_texto }}<br><small>{{ c.com_usu.usu_nome }} · {{ c.com_data_hora|date:"d/m/Y H:i" }}</small></span></div>
+    <div class="alerta info comentario" style="margin:6px 0 0"><span class="ms">comment</span><span class="texto">{{ c.com_texto }}<br><small>{{ c.com_usu.usu_nome }} · {{ c.com_data_hora|date:"d/m/Y H:i" }}</small></span></div>
     {% endfor %}
   </div>
   {% empty %}

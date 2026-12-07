@@ -43,6 +43,11 @@ Dados mínimos, criados pela interface ou pelas fábricas de `tests/apoio_orient
 5. A1 troca para D2 ("Trocar de orientador"). D2 aciona "Ver proposta" e vê o Resumo (IC-05) e
    depois "Aceitar". **Esperado**: D1 recebe MO-05 e perde A1 da tela de orientandos e o acesso às
    atas (Q10). A seção Orientação de A1 mostra D2 e o histórico (FR-049).
+5a. Docente com 5 orientandos ativos (TCC 1 + TCC 2) recebe um novo pedido. **Esperado**: a seção
+   "Pedidos de orientação" mostra o alerta amarelo da MO-28 ("Você já possui 5 orientandos...").
+   Acione "Aceitar". **Esperado**: o aceite é gravado, a MO-15 aparece e, logo abaixo, o aviso
+   "Você passou a ter 6 orientandos, acima da recomendação de 5." Com 4 orientandos, nenhum alerta
+   (FR-054; DF-18-01, DF-18-02).
 6. D1 abre o link antigo do pedido de A1: **Esperado** "Aceito" com data e hora, sem botões.
 
 ## 3. Coorientação (US-45, US-36)
@@ -52,7 +57,12 @@ Dados mínimos, criados pela interface ou pelas fábricas de `tests/apoio_orient
    destacado (Q14); a resposta é dada na tela.
 8. D3 aceita: "Convite aceito"; o trabalho aparece com o Papel Coorientador, só com "Atas" e
    "Registrar ata". A1 registra um "Externo ao NUCOMP" com um e-mail já cadastrado em outro
-   trabalho: **Esperado** MO-25, com Nome e Instituição mantidos (Q13).
+   trabalho: **Esperado** MO-25 no início da seção Orientação (não fora da tela, DF-45-04), com Nome
+   e Instituição mantidos (Q13). Na janela do externo, digite até o limite em Nome (150), E-mail
+   (100) e Instituição (150). **Esperado** (FR-055): contador "Caracteres restantes: 0" em
+   vermelho, o campo não aceita mais caracteres e a mensagem do campo aparece junto a ele
+   ("O nome deve conter apenas letras e até 150 caracteres", MO-29 e "Informe a instituição com até
+   150 caracteres").
 9. Na turma de TCC 2 de Engenharia de Computação, a seção Orientação mostra o professor como
    Orientador, sem listas.
 
@@ -61,8 +71,11 @@ Dados mínimos, criados pela interface ou pelas fábricas de `tests/apoio_orient
 10. A1: seção "Atas de orientação" → "Registrar ata" com data de ontem. **Esperado**: "Ata
     registrada"; "Cancelar" e "Salvar" voltam à seção. Data de amanhã → "A Data do Encontro não pode
     ser futura".
-11. D2: "Orientações" → linha de A1 → "Atas" → "Comentar" com 1.001 caracteres → MO-19; com 20
-    caracteres, o comentário aparece com autor, data e hora. "Voltar" leva à tela de orientandos.
+11. D2: "Orientações" → linha de A1 → "Atas" → "Comentar": digite (ou cole) até 1.000 caracteres
+    → contador em 0, em vermelho, o campo não aceita mais e a MO-19 aparece junto a ele; o mesmo na
+    Pauta e nas Metas (2.000), no registro e no "Editar" (FR-055). Com 20 caracteres, o comentário
+    aparece com autor, data e hora; um comentário longo sem espaços fica dentro do card
+    (DF-62-02). "Voltar" leva à tela de orientandos.
 12. P: turma → bloco de A1 → painel → Atas: só leitura, sem "Registrar ata", "Editar" nem
     "Comentar"; "Voltar" leva ao painel.
 

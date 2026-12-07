@@ -173,6 +173,11 @@ def meu_tcc(request, tur_id):
         "form_versao_final": _form_versao_final(versao_final),
         # Spec 006 (IC-09): seção Orientação (US-17, US-45; FR-001 a FR-007, FR-049).
         "orientacao": services_orientacao.contexto_secao_orientacao(tcc),
+        # DF-17-01 e DF-64-01: M-14 junto à lista de orientador depois de "Enviar pedido" sem
+        # docente (views_orientacao.enviar_pedido_orientacao). [US-17][RBN-CAD-10.1][FR-001]
+        "erro_docente": (
+            mensagens.M14_CAMPO_OBRIGATORIO if request.GET.get("erro") == "docente" else ""
+        ),
         # Spec 006 (IC-09): seção Publicação do artigo (US-46; FR-034), só em Artigo Científico.
         "publicacao": publicacao,
         "form_publicacao": (PublicacaoForm(initial=publicacao["inicial"]) if publicacao else None),

@@ -21,6 +21,10 @@
 {% endif %}
 
 <div class="sec-tit c-azul">Pedidos de orientação</div>
+{# Alerta de 5 ou mais orientandos antes do aceite (MO-28; spec 006 FR-054; Q-162). [US-18][RBN-CAD-11.3] #}
+{% if alerta_orientandos %}
+<div class="alerta aviso" role="status"><span class="ms">warning</span><span class="texto">{{ alerta_orientandos }}</span></div>
+{% endif %}
 {% for p in pedidos %}
 <div class="item{% if destaque == p.sol.pk %} destaque{% endif %}" id="solicitacao-{{ p.sol.pk }}">
   <span class="avatar md" style="background:{{ p.aluno|cor_avatar }}" aria-hidden="true">{{ p.aluno|slice:":1"|upper }}</span>

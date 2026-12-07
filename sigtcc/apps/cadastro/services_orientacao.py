@@ -55,7 +55,12 @@ from sigtcc.apps.cadastro.services import (
     notificar,
     travar_email,
 )
-from sigtcc.apps.cadastro.services_contas import docentes_ativos, travar_e_conferir_ativo
+from sigtcc.apps.cadastro.services_contas import (
+    LIMITE_ORIENTANDOS,
+    docentes_ativos,
+    quantidade_de_orientandos,
+    travar_e_conferir_ativo,
+)
 from sigtcc.apps.cadastro.services_entregas import (
     STATUS_ENVIO_AVALIAVEL,
     exige_correcoes_conferidas,
@@ -892,10 +897,21 @@ def orientandos(docente):
 def contexto_orientacoes(docente):
     """Contexto da tela Orientações: as três seções e os avisos de seção vazia (MO-24).
 
-    [US-18][US-36][FR-009][FR-014][FR-031][FR-040][Q11]
+    O alerta de orientandos (MO-28) só aparece com pedido pendente e 5 ou mais orientandos: é
+    o momento de decidir o aceite, que não é bloqueado (spec 006, FR-054; Q-162).
+    [US-18][US-36][RBN-CAD-11.3][FR-009][FR-014][FR-031][FR-040][FR-054][Q11]
     """
+    pedidos = pedidos_pendentes(docente)
+    alerta_orientandos = ""
+    if pedidos:
+        total = quantidade_de_orientandos(docente.pk)
+        if total >= LIMITE_ORIENTANDOS:
+            alerta_orientandos = mensagens.MO28_ALERTA_ORIENTANDOS.format(
+                total=total, limite=LIMITE_ORIENTANDOS
+            )
     return {
-        "pedidos": pedidos_pendentes(docente),
+        "pedidos": pedidos,
+        "alerta_orientandos": alerta_orientandos,
         "convites": convites_pendentes(docente),
         "orientandos": orientandos(docente),
         "sem_pedidos": mensagens.MO24_SEM_PEDIDOS,
