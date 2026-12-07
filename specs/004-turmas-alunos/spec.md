@@ -172,6 +172,14 @@ como a Q-82.
   turma de TCC 2."), que deixa de ser PROVISÓRIA. Atualizados o caso de borda, o FR-013 e a tabela
   MT.
 
+### Session 2026-12-07 (correção dos testes de sistema, DF-08-01; Julia Cohen)
+
+- Q-160 (DF-08-01, CT-08-01, parte 1): o Status da Conta do aluno aparece na turma? A US-08 cria a
+  conta 'Aguardando Ativação', mas a US-41 (bloco da aba Alunos e tela do aluno) e o FR-010 não
+  pedem mostrar o Status da Conta. → A: **sim, como acréscimo à US-41**: o bloco da aba Alunos
+  mostra o Status da Conta quando ela não está 'Ativa' (ex.: "Aguardando Ativação", até o primeiro
+  acesso da US-10), e a tela do aluno mostra sempre o "Status da Conta". Atualizado o FR-010.
+
 ## User Scenarios & Testing *(mandatory)*
 
 Os cenários reproduzem os cenários de aceite das US, com as mensagens exatas entre aspas. As
@@ -444,7 +452,9 @@ participação de um aluno com TCC Em Andamento e conferir a lista de excluídos
   US-07). A Transferência também é aceita para a Secretaria do curso da turma (RBN-CAD-05.6).
 - **FR-010**: O Docente DEVE ter um item de menu "Turmas" com a lista das turmas de que é Professor
   da Disciplina (não arquivadas) e acesso à área de turmas arquivadas; a turma aberta mostra os
-  dados, os alunos (com Matrícula, Nome Completo, Curso e Status do TCC) e as ações permitidas. A
+  dados, os alunos (com Matrícula, Nome Completo, Curso e Status do TCC, e o Status da Conta
+  quando não está 'Ativa'; a tela do aluno mostra sempre o Status da Conta; Q-160) e as ações
+  permitidas. A
   Secretaria DEVE ter o item "Turmas" com as turmas do seu curso (ativas e arquivadas), só para
   consulta e com "Transferir". Nenhum outro perfil abre a turma, nem pelo endereço direto (M-02 da
   spec 003); o Coordenador de Curso só é Professor da Disciplina das turmas que ele mesmo criou

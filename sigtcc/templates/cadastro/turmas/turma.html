@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load chips_tags %}
 {% comment %}
   Turma: dados, alunos e só as ações permitidas. Turma arquivada: só consulta (cenário 6 da US-07,
   11 da US-08 e 11 da US-09). Links das fases seguintes com {% url ... as %}, que não quebra
@@ -51,6 +52,8 @@
   {% url 'cadastro:aluno_transferir' turma.pk linha.aluno.pk as url_transferir %}
   {% if abre_painel %}<a class="bloco" href="{{ url_painel }}">{% else %}<div class="bloco">{% endif %}
     <span class="bloco-cab"><span class="avatar md">{{ linha.aluno.alu.usu_nome|slice:":1"|upper }}</span><span><b>{{ linha.aluno.alu.usu_nome }}</b><small>{{ linha.aluno.alu_matricula }} · {{ linha.curso }}</small></span></span>
+    {# DF-08-01 (CT-08-01): conta que não está 'Ativa' (ex.: Aguardando Ativação) aparece no bloco. [US-08][RBN-CAD-05.1] #}
+    {% if linha.aluno.alu.usu_status != "Ativa" %}<span><span class="chip {{ linha.aluno.alu.usu_status|cor_status_conta }}">{{ linha.aluno.alu.usu_status }}</span></span>{% endif %}
     <span class="bloco-tit">{% if linha.titulo %}{{ linha.titulo }}{% else %}{{ sem_proposta }}{% endif %}</span>
     <small class="muted">Área de Interesse: {{ linha.area|default:"—" }}</small>
     <span class="bloco-rod"><span class="bloco-ori"><span class="ms">supervisor_account</span>{% if linha.orientador %}{{ linha.orientador }}{% else %}{{ sem_orientador }}{% endif %}</span><span class="chip">{{ linha.status_tcc }}</span></span>

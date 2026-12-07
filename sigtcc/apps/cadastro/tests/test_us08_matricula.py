@@ -383,6 +383,25 @@ class MatriculaTest(TesteTurmas):
             self.client.post(url, {"nome": "X", "curso": "EST08MCPD"}).status_code, 404
         )
 
+    def test_df0801_status_da_conta_no_bloco_e_na_tela_do_aluno(self):
+        """DF-08-01 (CT-08-01), parte 1: depois da matrícula manual, a conta nova aparece como
+        "Aguardando Ativação" no bloco da aba Alunos e na tela do aluno; a conta 'Ativa' não
+        ganha o chip no bloco. [US-08][US-41][RBN-CAD-05.1][FR-012]"""
+        self.matricular(matricula="2026080101")
+        novo = self.aluno("2026080101")
+        ativo = matricular_aluno(self.turma, status_conta=StatusConta.ATIVA)
+        aba = self.client.get(reverse("cadastro:turma", args=[self.turma.pk]))
+        self.assertContains(
+            aba, '<span class="chip amarelo">Aguardando Ativação</span>', count=1, html=True
+        )
+        tela = self.client.get(reverse("cadastro:painel_aluno", args=[self.turma.pk, novo.pk]))
+        self.assertContains(tela, "Status da Conta")
+        self.assertContains(
+            tela, '<span class="chip amarelo">Aguardando Ativação</span>', html=True
+        )
+        tela = self.client.get(reverse("cadastro:painel_aluno", args=[self.turma.pk, ativo.pk]))
+        self.assertContains(tela, '<span class="chip verde">Ativa</span>', html=True)
+
     def editar(self, aluno, curso):
         url = reverse("cadastro:aluno_editar", args=[self.turma.pk, aluno.pk])
         return self.client.post(url, {"nome": "Ana Maria Souza", "curso": curso}, follow=True)
