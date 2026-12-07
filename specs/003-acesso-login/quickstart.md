@@ -43,6 +43,7 @@ Cronometrar o item a (SC-003: até 3 minutos, sem contar a entrega do e-mail).
 |---|---|---|
 | a | `/primeiro-acesso/` → "Aluno" → matrícula 2026000001 e um e-mail @uea.edu.br; abrir o link do terminal; criar a senha `Tcc@2026a` | "Enviamos um link de ativação para o seu e-mail"; a barra de endereço já não mostra o token; depois "Conta ativada" no login (US-10) |
 | b | Entrar com a matrícula 2026000001 e depois com o e-mail | painel do Aluno nos dois casos (US-11) |
+| b2 | No login, na ativação, em "Alterar senha" e em "Redefinir senha", usar o botão de olho ao lado de cada campo de senha, no Chrome e no Edge | o botão mostra e oculta a senha, com o ícone trocando; não aparece um segundo ícone do navegador (DF-11-01) |
 | c | Abrir `/entrar/?next=https://exemplo.com/` e entrar | vai para o painel, não para o site externo (achado B2) |
 | d | Errar a senha 3 vezes com a matrícula 2026000002 e tentar com o e-mail e a senha certa | bloqueio de 15 min com o tempo restante (M-01), também pelo e-mail (US-11, cenários 5 e 6) |
 | e | Entrar como `externo@ufam.edu.br` (validade vencida) | "Seu acesso expirou. Procure o Orientador, o Professor da Disciplina, a Secretaria ou o Coordenador de Curso" (Q4) |
@@ -54,6 +55,7 @@ Cronometrar o item a (SC-003: até 3 minutos, sem contar a entrega do e-mail).
 | k | Em "Meu perfil" do docente, enviar um PNG, depois um PDF e depois um arquivo `.png` que é um PDF por dentro | "Perfil atualizado"; com o PDF e com o arquivo disfarçado, M-04 e nada salvo; a prévia da assinatura só abre logado (US-38; achado I7) |
 | l | Trocar o e-mail do aluno 2026000002 e abrir o link de confirmação | a tela mostra o novo e-mail e o botão "Confirmar novo e-mail"; só o clique troca (Q28) |
 | m | Criar 3 notificações pelo shell para o docente e abrir uma pelo sino | contador de 3 para 2; notificação com endereço inexistente: "Este item não está mais disponível" (US-38; Q10) |
+| n2 | Em "Alterar senha" e em "Redefinir senha", informar a Nova Senha `12345678` | "A senha deve ter de 8 a 64 caracteres, com ao menos 1 letra e 1 número" aparece uma vez só, como erro em vermelho (DF-12-01) |
 | n | Trocar a senha em "Meu perfil" com outra sessão aberta noutro navegador | a outra sessão pede login na próxima página (Q19) |
 | o | Conferir `logs/acesso.log` | uma linha por evento (senha errada, bloqueio, redefinição, reset, troca de e-mail), sem senhas, links nem e-mails completos (FR-029, SC-009) |
 

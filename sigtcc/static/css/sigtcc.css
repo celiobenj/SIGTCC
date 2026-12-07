@@ -98,6 +98,12 @@ p.pg-sub { color: var(--texto2); margin: 0 0 20px; }
 /* Campo com erro: destacado em vermelho (US-10 e US-38, "campo destacado"). */
 .campo.com-erro :is(input, select, textarea), .inp.erro { border-color: var(--vermelho); box-shadow: inset 0 -2px 0 var(--vermelho); }
 .msg-erro { color: var(--vermelho); font-size: 12px; margin-top: 4px; }
+/* DF-11-01: mostrar/ocultar a senha com botão próprio (CampoSenha); o ícone nativo do navegador
+   fica desligado para não aparecer de forma diferente em cada um. [US-11][FR-024] */
+.senha-caixa { position: relative; }
+.senha-caixa input { padding-right: 48px; }
+.senha-caixa .senha-alternar { position: absolute; top: 0; right: 0; border-radius: 4px; }
+input[type=password]::-ms-reveal, input[type=password]::-ms-clear { display: none; }
 .check { display: flex; align-items: center; gap: 8px; margin: 6px 0; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--azul-btn); }
 

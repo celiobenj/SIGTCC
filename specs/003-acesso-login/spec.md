@@ -540,7 +540,9 @@ de ativação funciona chamada de fora das telas desta feature.
   e, em "Ativar conta", exigir senha de 8 a 64 caracteres com ao menos 1 letra (A–Z, maiúscula ou
   minúscula; letras acentuadas são aceitas, mas não contam como essa letra, Q17) e 1 número,
   aceitando caracteres especiais ("A senha deve ter de 8 a 64 caracteres, com
-  ao menos 1 letra e 1 número"), e confirmação idêntica ("As senhas não conferem").
+  ao menos 1 letra e 1 número"), e confirmação idêntica ("As senhas não conferem"). A regra aparece
+  como dica do campo; quando é ela o erro, aparece só uma vez, como erro (DF-12-01, CT-12-10; vale
+  na ativação, no Alterar senha e no Redefinir senha).
 - **FR-005**: Ao ativar, o sistema DEVE gravar a senha só como hash, mudar o Status da Conta de
   'Aguardando Ativação' para 'Ativa', invalidar o link e levar à tela de login com "Conta ativada".
 - **FR-006**: Cada novo pedido de primeiro acesso ou reenvio DEVE invalidar os links de ativação
@@ -663,7 +665,10 @@ de ativação funciona chamada de fora das telas desta feature.
   em 600 e 900 pixels), a partir de 360 pixels de largura, nas versões atuais de Chrome, Firefox, Edge
   e Safari (Q22). Todas as telas desta feature o usam, e as demais features DEVEM usá-lo. A lógica em
   JavaScript do protótipo não é reaproveitada. A conferência visual segue um checklist de revisão
-  (paleta, fontes, ícones, barra superior, menu lateral, componentes; Q16). [base de todas as US;
+  (paleta, fontes, ícones, barra superior, menu lateral, componentes; Q16). Os campos de senha
+  (login, ativação, Alterar senha, Redefinir senha e "Sua senha") têm um botão próprio de
+  mostrar/ocultar ("Mostrar senha"/"Ocultar senha", com `aria-pressed`), igual nos navegadores; o
+  ícone nativo do navegador fica desligado (DF-11-01, CT-11-01). [base de todas as US;
   protótipo de 17/10][RNF de Operabilidade do RAN-CAD-06]
 - **FR-025**: O sistema DEVE oferecer uma verificação de acesso reutilizável: cada página interna
   declara os perfis permitidos – tipos de conta (Aluno, Docente, Secretaria, Membro Externo) e papéis
