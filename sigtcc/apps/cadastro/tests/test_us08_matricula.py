@@ -313,12 +313,10 @@ class MatriculaTest(TesteTurmas):
         self.assertContains(resposta, mensagens.MT29_CONTA_NAO_ATIVA.format(status="Inativa"))
         self.assertEqual(Usuarios.objects.get(pk=aluno.pk).usu_status, StatusConta.INATIVA)
 
-    def test_curso_reconhecido_e_nao_reconhecido(self):
+    def test_curso_reconhecido_aparece_pelo_nome(self):
         self.matricular(matricula="2026000123", curso="EST08MCPD")
-        self.matricular(matricula="2026000124", curso="EST99XXXX")
         pagina = self.client.get(reverse("cadastro:turma", args=[self.turma.pk]))
         self.assertContains(pagina, "Engenharia de Computação")
-        self.assertContains(pagina, mensagens.CURSO_NAO_RECONHECIDO)
 
     def test_alerta_mt13_curso_divergente(self):
         resposta = self.matricular(curso="EST31MSII")
@@ -341,10 +339,23 @@ class MatriculaTest(TesteTurmas):
     def test_mt11_nome_acima_de_150(self):
         self.assertContains(self.matricular(nome="A" * 151), mensagens.MT11_NOME_COMPLETO)
 
-    def test_mt12_curso_formato(self):
-        for curso in ("est08mcpd", "Engenharia de Computação", "A" * 21):
+    def test_df0801_curso_fora_da_lista_e_recusado(self):
+        """DF-08-01 (CT-08-01), parte 2 (Q-161): o Curso é uma lista com os códigos da tabela de
+        equivalência; valor fora dela (inclusive código desconhecido) é recusado com "Código não
+        reconhecido" e nada é gravado. [US-08][RBN-CAD-05.1][RBN-CAD-05.7]"""
+        for curso in ("est08mcpd", "Engenharia de Computação", "A" * 21, "EST99XXXX"):
             with self.subTest(curso=curso):
-                self.assertContains(self.matricular(curso=curso), mensagens.MT12_CURSO)
+                self.assertContains(self.matricular(curso=curso), mensagens.CURSO_NAO_RECONHECIDO)
+        self.assertFalse(Alunos.objects.filter(alu_matricula="2026000123").exists())
+
+    def test_df0801_curso_e_lista_com_codigo_e_nome(self):
+        formulario = self.client.get(reverse("cadastro:matricular", args=[self.turma.pk]))
+        self.assertContains(formulario, '<select name="curso"', html=False)
+        self.assertContains(
+            formulario,
+            '<option value="EST08MCPD">EST08MCPD — Engenharia de Computação</option>',
+            html=True,
+        )
 
     def test_m14_campos_vazios(self):
         self.assertContains(
@@ -421,17 +432,15 @@ class MatriculaTest(TesteTurmas):
         aluno.refresh_from_db()
         self.assertEqual(aluno.alu_codigo_curso, "EST31MSII")
 
-    def test_df7201_edicao_com_codigo_desconhecido_mostra_nao_reconhecido(self):
-        """DF-72-01 (CT-72-09): código sem equivalência grava, sem alerta de divergência, e o
-        curso aparece como "Código não reconhecido" na tela seguinte, como na matrícula
-        (US-08 C, E6). [RBN-CAD-05.3][RBN-CAD-05.7]"""
+    def test_df7201_edicao_com_codigo_desconhecido_e_recusada(self):
+        """DF-72-01 (CT-72-09) e DF-08-01 (Q-161): na edição, código sem equivalência é recusado
+        com "Código não reconhecido" e o Curso não muda. [RBN-CAD-05.3][RBN-CAD-05.7]"""
         aluno = matricular_aluno(self.turma)
         resposta = self.editar(aluno, "EST99XXXX")
-        self.assertContains(resposta, mensagens.MT14_ALUNO_ATUALIZADO)
         self.assertContains(resposta, mensagens.CURSO_NAO_RECONHECIDO)
-        self.assertNotContains(resposta, "é diferente do curso da turma")
+        self.assertNotContains(resposta, mensagens.MT14_ALUNO_ATUALIZADO)
         aluno.refresh_from_db()
-        self.assertEqual(aluno.alu_codigo_curso, "EST99XXXX")
+        self.assertEqual(aluno.alu_codigo_curso, "EST08MCPD")
 
     def test_df7201_edicao_sem_divergencia_sem_alerta(self):
         aluno = matricular_aluno(self.turma, codigo_curso="EST31MSII")

@@ -25,7 +25,7 @@ python manage.py criar_conta_teste --perfil secretaria --status ativa --email se
 ## 2. Arquivos de importação
 
 - `alunos_ok.csv` (UTF-8, ";"): 30 linhas com cabeçalho `Matrícula;Nome Completo;Curso`, 2 delas com
-  matrícula de 9 dígitos, 1 com o curso `EST99XXXX` (não reconhecido).
+  matrícula de 9 dígitos, 1 com o curso `EST99XXXX` (não reconhecido; a linha é rejeitada, Q-161).
 - `alunos_excel.csv`: o mesmo, salvo pelo Excel em português (";" e Windows-1252, com acentos).
 - `alunos.xlsx`: 5 linhas na primeira planilha.
 - `documento.pdf`, um XLSX de 3 MB e um CSV com 201 linhas de alunos.
@@ -46,7 +46,7 @@ Cronometrar os itens a e d juntos (SC-007: até 5 minutos).
 | a | Como `prof1`, "Turmas" → "Nova turma": TCC 2, Engenharia de Computação, Identificador `ECP06_T01`, 14:00–16:00, Local "Laboratório LSI" | "Turma cadastrada com sucesso"; prof1 é Professor da Disciplina (US-07, cenário 1) |
 | b | Nova turma com término 08:00 e início 10:00; outra com `ECP06_T01` de novo; outra com Local de 101 caracteres | "O horário de término deve ser posterior ao de início"; campo Identificador destacado (MT-03); campo Local destacado (cenários 3, 12, 13) |
 | c | "Matricular alunos" → "Matrícula individual": `2026000123`, nome, `EST08MCPD` | "Aluno matriculado com sucesso"; conta 'Aguardando Ativação'; prof1 é o orientador (cenário 1 da US-08; cenário 7 da US-07) |
-| d | "Importar arquivo" com `alunos_ok.csv` → prévia → "Confirmar importação" | prévia com novos, erros (linha e motivo) e código não reconhecido; resumo com 28 matriculados, 2 rejeitadas e 1 código não reconhecido (cenários 4 e 8 da US-08) |
+| d | "Importar arquivo" com `alunos_ok.csv` → prévia → "Confirmar importação" | prévia com novos, erros (linha e motivo) e código não reconhecido; resumo com 27 matriculados, 3 rejeitadas e 0 códigos não reconhecidos (cenários 4 e 8 da US-08; Q-161) |
 | e | Importar `alunos_excel.csv` e `alunos.xlsx` | acentos preservados; alunos já matriculados ignorados com "Aluno já matriculado nesta turma" (Q11; cenário 9) |
 | f | Importar `documento.pdf`, o XLSX de 3 MB e o CSV de 201 linhas | "Arquivo fora do modelo. Baixe o modelo de importação" (cenários 5 e 14; Q13); baixar o modelo pelo link da tela |
 | f2 | Abrir a importação de duas turmas em abas diferentes e confirmar na primeira | a confirmação é recusada com aviso (prévia de outra turma) e nada é gravado (B10) |

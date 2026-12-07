@@ -24,7 +24,6 @@ from sigtcc.apps.cadastro.forms_turmas import (
     TransferenciaForm,
     TurmaForm,
 )
-from sigtcc.apps.cadastro.models import EquivalenciaCursos
 from sigtcc.apps.cadastro.permissoes import (
     perfil_requerido,
     pode_alterar_turma,
@@ -292,14 +291,6 @@ def turma_arquivar(request, tur_id):
 # ---------------------------------------------------------------------------------------------
 
 
-def _codigos_de_curso():
-    """Sugestões do campo Curso: códigos da equivalência com o nome do curso (sem JavaScript).
-
-    [US-08][RBN-CAD-05.7][B18]
-    """
-    return EquivalenciaCursos.objects.select_related("eqc_cur").order_by("eqc_codigo_uea")
-
-
 def _avisar_resultado(request, resultado):
     """Mensagem principal e avisos (MT-13, MT-29) da matrícula. [US-08][Q16][RBN-CAD-05.7]"""
     messages.success(request, resultado.mensagem)
@@ -330,7 +321,6 @@ def matricular(request, tur_id):
         "turma": registro,
         "form": formulario,
         "erro": erro,
-        "codigos": _codigos_de_curso(),
     }
     return render(request, "cadastro/turmas/matricular.html", contexto)
 
@@ -363,7 +353,6 @@ def aluno_editar(request, tur_id, alu_id):
         "turma": registro,
         "aluno": aluno,
         "form": formulario,
-        "codigos": _codigos_de_curso(),
         "url_cancelar": _url_cancelar(request, registro, aluno),
     }
     return render(request, "cadastro/turmas/editar_aluno.html", contexto)

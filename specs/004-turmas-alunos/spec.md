@@ -46,7 +46,8 @@ conta 'Aguardando Ativação', log e mensagens provisórias).
   aceita só o código de curso da UEA (até 20 caracteres), com sugestões tiradas da tabela de
   equivalência (código e nome do curso do NUCOMP). O curso do NUCOMP é sempre derivado desse código
   pela equivalência; sem correspondência, "Código não reconhecido". Nada muda no modelo. Os códigos
-  carregados estão na Q5.
+  carregados estão na Q5. **Revisão (2026-12-07, Q-161)**: o campo Curso passa a ser uma lista só
+  com os códigos da equivalência, e código desconhecido é recusado.
 - Q4 (respondida por Julia Cohen em 2026-10-20): a importação aceita CSV e XLSX ou só CSV? → A: CSV e
   XLSX nesta entrega, como na matriz (RBN-CAD-05.2) e na US-08. A leitura de XLSX exige uma
   dependência nova, item de configuração para o Célio Benjamim no plano.
@@ -179,6 +180,15 @@ como a Q-82.
   pedem mostrar o Status da Conta. → A: **sim, como acréscimo à US-41**: o bloco da aba Alunos
   mostra o Status da Conta quando ela não está 'Ativa' (ex.: "Aguardando Ativação", até o primeiro
   acesso da US-10), e a tela do aluno mostra sempre o "Status da Conta". Atualizado o FR-010.
+- Q-161 (DF-08-01, CT-08-01, parte 2; decisão de Julia Cohen, a confirmar pela PO): o Curso da
+  matrícula aceita qualquer código da UEA, até um desconhecido? → A: **não**. Na matrícula
+  individual e na edição, o Curso passa a ser uma lista com os códigos da tabela de equivalência e o
+  nome do curso do NUCOMP ("EST08MCPD — Engenharia de Computação"); na importação, a linha com
+  código fora da tabela é rejeitada com o motivo "Código não reconhecido". Isso **substitui o E6 da
+  US-08** ("o aluno é matriculado com o curso 'Código não reconhecido'") e muda a Q3, o cenário 8 da
+  User Story 2, o FR-011 e o FR-015. O resumo MT-15 continua com o texto da US; o "C" passa a contar
+  só os alunos já cadastrados com código antigo sem equivalência. Aluno já cadastrado com esse código
+  continua aparecendo como "Código não reconhecido".
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -277,9 +287,9 @@ um arquivo com linhas válidas e inválidas; conferir as contas criadas, os vín
    (EST08MCPD; Clarifications, Q5), **Quando** o Professor envia o arquivo e confirma a importação,
    **Então** o sistema matricula o aluno no curso Engenharia de Computação do NUCOMP.
 8. **Dado que** o arquivo CSV tem uma linha com um código de curso que não está na tabela de
-   equivalência, **Quando** o Professor envia o arquivo e confirma a importação, **Então** o aluno é
-   matriculado e o curso dele aparece como "Código não reconhecido" **E** o resumo informa quantos
-   códigos não foram reconhecidos.
+   equivalência, **Quando** o Professor envia o arquivo e confirma a importação, **Então** a linha é
+   rejeitada com o motivo "Código não reconhecido" **E** entra no número de linhas rejeitadas do
+   resumo (Q-161; substitui o E6 da US-08).
 9. **Dado que** o aluno 2026000123 já está na turma, **Quando** o Professor tenta matriculá-lo de
    novo, **Então** o sistema ignora o registro e informa "Aluno já matriculado nesta turma".
 10. **Dado que** o aluno está matriculado na turma, **Quando** o Professor clica em "Editar" no
@@ -474,9 +484,10 @@ participação de um aluno com TCC Em Andamento e conferir a lista de excluídos
 
 - **FR-011**: A matrícula individual DEVE pedir Matrícula (exatamente 10 dígitos numéricos, única no
   sistema – "A matrícula deve ter 10 dígitos numéricos"), Nome Completo (só letras, acentos e
-  espaços, até 150 caracteres – MT-11) e Curso (código de curso da UEA, com letras maiúsculas e
-  números, até 20 caracteres – MT-12; ao digitar, o sistema sugere os códigos da tabela de
-  equivalência com o nome do curso do NUCOMP correspondente; Clarifications, Q3 e Q5).
+  espaços, até 150 caracteres – MT-11) e Curso, escolhido numa lista com os códigos da tabela de
+  equivalência e o nome do curso do NUCOMP correspondente (ex.: "EST08MCPD — Engenharia de
+  Computação"); valor fora da lista é recusado com "Código não reconhecido" (Clarifications, Q3, Q5
+  e Q-161). Na importação, o Curso continua sendo o código (MT-12 para o formato).
 - **FR-012**: Para matrícula inexistente, o sistema DEVE criar a conta do aluno com o Status da Conta
   'Aguardando Ativação', sem e-mail e sem senha, sem enviar link (spec 003, Q1: o aluno pede o link
   em "Primeiro acesso"), vinculá-lo à turma com um TCC no Status 'Sem Proposta' (transição registrada
@@ -499,7 +510,9 @@ participação de um aluno com TCC Em Andamento e conferir a lista de excluídos
   turma" (uma mesma matrícula não pode ser vinculada duas vezes à mesma turma, RAN-CAD-05).
 - **FR-015**: O curso do aluno DEVE ser reconhecido pelo código de curso da UEA informado no campo
   Curso, comparado inteiro com a tabela de equivalência entre códigos da UEA e cursos do NUCOMP; sem
-  correspondência, aparece "Código não reconhecido". Se o curso reconhecido for diferente do curso
+  correspondência, a matrícula, a edição e a linha da importação são recusadas com "Código não
+  reconhecido" (Q-161; o aluno já cadastrado com código antigo sem equivalência continua aparecendo
+  como "Código não reconhecido"). Se o curso reconhecido for diferente do curso
   da turma, o sistema exibe um alerta de divergência (MT-13) e matricula o aluno mesmo assim
   (RBN-CAD-05.7; Clarifications, Q3 e Q5).
 - **FR-015a**: A tabela de equivalência DEVE ser carregada com EST08MCPD = Engenharia de Computação,
