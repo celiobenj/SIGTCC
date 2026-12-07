@@ -28,7 +28,9 @@ from sigtcc.apps.cadastro.tests.apoio_contas import (
     membro,
 )
 from sigtcc.apps.cadastro.tests.fabricas import criar_defesa
+from sigtcc.apps.defesa import services_defesa
 from sigtcc.apps.defesa.choices import EventoDefesa, PapelBanca, StatusSessao
+from sigtcc.apps.defesa.tests.apoio_defesa import agendar_sessao_de, tcc_apto
 
 HOJE = date(2026, 10, 10)
 
@@ -195,6 +197,43 @@ class RegraDeValidadeTest(TesteContas):
         services_contas.recalcular_validade(conta, hoje=HOJE)
         services_contas.recalcular_validade(conta, hoje=HOJE)
         self.assertEqual(validade(conta), date(2026, 10, 27))
+
+
+class CancelamentoPelaDefesaTest(TesteContas):
+    """DF-06-01 (CT-06-17): cancelar a sessão pelo serviço da Defesa recalcula cada Membro
+    Externo da banca pela US-06. Validades diferentes são o esperado: quem fica sem sessão válida
+    expira 7 dias após o cancelamento (fluxo F); quem tem outra sessão válida segue a defesa
+    mais distante + 7 (fluxos C e F).
+    [US-06][US-24][RBN-CAD-03.3][RBN-DEF-03.3][FR-037][Q13]
+    """
+
+    def test_membros_da_sessao_cancelada_com_e_sem_outra_sessao_valida(self):
+        so_na_cancelada = membro()
+        com_outra_sessao = membro()
+        dia_do_cancelamento = date(2026, 12, 10)
+        with no_dia(dia_do_cancelamento):
+            tcc, _professor, orientador = tcc_apto()
+            cancelada = agendar_sessao_de(
+                tcc,
+                autor=orientador,
+                banca={
+                    "primeiro_avaliador": so_na_cancelada,
+                    "segundo_avaliador": com_outra_sessao,
+                },
+                data=date(2026, 12, 18),
+            )
+            outro_tcc, _outro_professor, outro_orientador = tcc_apto()
+            agendar_sessao_de(
+                outro_tcc,
+                autor=outro_orientador,
+                banca={"primeiro_avaliador": com_outra_sessao, "segundo_avaliador": docente_de()},
+                data=date(2027, 1, 15),
+            )
+            services_defesa.cancelar(orientador, cancelada.pk, "Banca indisponível na data.")
+        self.assertEqual(validade(so_na_cancelada), date(2026, 12, 17))
+        self.assertEqual(validade(com_outra_sessao), date(2027, 1, 22))
+        self.assertEqual(status(so_na_cancelada), StatusConta.ATIVA)
+        self.assertEqual(status(com_outra_sessao), StatusConta.ATIVA)
 
 
 class LoginEExpiracaoTest(TesteContas):
