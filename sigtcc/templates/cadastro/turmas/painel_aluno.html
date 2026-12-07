@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load chips_tags %}
 {% comment %}
   Painel do aluno (US-41), como viewAlunoTurma do protótipo de 17/10: volta à turma, cabeçalho
   com avatar, nome, Status e fatos (Matrícula, Curso, E-mail Institucional), os botões de ação
@@ -27,6 +28,8 @@
   </div>
   <div class="fatos">
     <div class="fato"><span>Matrícula</span><b>{{ aluno.alu_matricula }}</b></div>
+    {# DF-08-01 (CT-08-01): Status da Conta do aluno (Aguardando Ativação até o primeiro acesso, US-10). [US-08][US-41][RBN-CAD-05.1] #}
+    <div class="fato"><span>Status da Conta</span><b><span class="chip {{ aluno.alu.usu_status|cor_status_conta }}">{{ aluno.alu.usu_status }}</span></b></div>
     <div class="fato"><span>Curso</span><b>{% if curso %}{{ curso.cur_nome }}{% else %}Código não reconhecido{% endif %}</b></div>
     <div class="fato"><span>E-mail Institucional</span><b>{{ aluno.alu.usu_email|default:"—" }}</b></div>
   </div>

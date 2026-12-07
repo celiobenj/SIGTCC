@@ -11,7 +11,6 @@
   <form method="post" novalidate class="mt16">
     {% csrf_token %}
     {% for campo in form %}{% include "includes/campo.html" with campo=campo %}{% endfor %}
-    {% include "cadastro/turmas/_datalist_cursos.html" %}
     <div class="flex entre mt16">
       <a class="btn txt" href="{{ url_cancelar }}">Cancelar</a>
       <button type="submit" class="btn pri">Salvar</button>

@@ -1258,10 +1258,17 @@ def contexto_painel(professor, tur_id, alu_id):
         "volta": volta,
         "pode_editar": ativa,
         "pode_resetar": ativa and pode_resetar_primeiro_acesso(professor, aluno),
+        # DF-73-01 (CT-73-11): sem "Transferir" com sessão de defesa ativa, a mesma regra do
+        # serviço transferir (MT-18; US-08 E8). [US-08][RBN-CAD-05.6]
         "pode_transferir": ativa
         and turma_tem_orientador_automatico(turma)
-        and tcc.tcc_status in STATUS_TCC_TRANSFERIVEL,
-        "pode_encerrar": ativa and aluno_pode_ser_encerrado(tcc),
+        and tcc.tcc_status in STATUS_TCC_TRANSFERIVEL
+        and not sessao_de_defesa_ativa(tcc),
+        # DF-74-01 (CT-74-11): sem "Encerrar participação" com sessão de defesa ativa, a mesma
+        # regra do serviço encerrar_participacao (MT-30; spec 004 Q14). [US-09][RBN-CAD-08.4]
+        "pode_encerrar": ativa
+        and aluno_pode_ser_encerrado(tcc)
+        and not sessao_de_defesa_ativa(tcc),
         "pode_excluir": ativa and aluno_pode_ser_excluido(tcc),
     }
 
