@@ -303,6 +303,18 @@ desta spec até a validação; a D3, a D4, a D7 e a D9 foram decididas por Céli
 - Q: Qual é o nome do link do histórico na tela de orientandos? → A: "Histórico" (US-18, fluxo G, e US-14, fluxo A; índice Q-81, respondida). Na aba Meu TCC e na tela do aluno, o link continua "Histórico do Status do TCC" (US-14).
 - Q: Quais rótulos mudam na tela do aluno e na tela de orientandos? → A: seções "Atas" e "Publicação" na tela do aluno (US-41); botões "Editar", "Transferir" e "Excluir da turma" (spec 004); coluna "Status de envio das entregas" na tela de orientandos (US-18 G).
 
+### Session 2026-12-07 (correção dos testes de sistema, DF-18-01 e DF-18-02; Maria Luiza Guimarães)
+
+- Q-162 (DF-18-01 e DF-18-02, CT-18-03 e CT-18-04; decisão de Maria Luiza Guimarães, a confirmar
+  pela PO): o docente com mais de 5 orientandos recebe o alerta visual só na listagem de docentes?
+  A US-18 E6 e a RBN-CAD-11.3 põem o alerta na listagem de docentes, vista pelo Coordenador de
+  Curso e pela Secretaria (já feita pela spec 002). → A: **não, também na tela Orientações do
+  docente**: com 5 ou mais orientandos e um pedido pendente, a seção "Pedidos de orientação" mostra
+  um alerta visual; ao aceitar o pedido que passa de 5, o sistema exibe um aviso depois da MO-15.
+  O aceite não é bloqueado. A conta é a da listagem de docentes (orientações 'Ativa' em TCC 1 e
+  TCC 2; coorientações não contam). Textos provisórios na MO-28. Acrescentados o cenário 18 da User
+  Story 2 e o FR-054.
+
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -418,6 +430,10 @@ Pontos de contato acrescentados pela descrição desta spec (não são cenários
     após o reenvio (Clarifications Q2).
 17. **Given** um pedido de **Troca de Orientação** pendente feito ao docente Y, **When** Y aciona
     "Ver proposta", **Then** vê também o Resumo (FR-013; correção do `pode_ver_resumo` da spec 005).
+18. **Given** o docente com 5 orientandos ativos e um pedido pendente, **When** abre a tela
+    Orientações, **Then** a seção "Pedidos de orientação" mostra o alerta MO-28; **and** ao aceitar,
+    o aceite é gravado e o sistema exibe a MO-15 e o aviso de que passou a ter 6 orientandos. Com 4
+    orientandos não há alerta (FR-054; Clarifications de 2026-12-07; DF-18-01, DF-18-02).
 
 ---
 
@@ -1055,6 +1071,13 @@ Pontos de contato acrescentados na revisão (Clarifications Q16, que substitui a
   MUST cancelar, na mesma gravação, os pedidos e convites pendentes dos TCCs da turma, com a mesma
   data e hora em todos, e avisar no sistema, na mesma gravação e com essa data e hora, o docente de
   cada pedido ou convite (MO-26), com o link desse pedido ou convite (FR-012, FR-033).
+- **FR-054** [RBN-CAD-11.3; US-18 E6; Clarifications de 2026-12-07; DF-18-01, DF-18-02]: Na tela
+  "Orientações", com pelo menos um pedido pendente e 5 ou mais orientandos (orientações 'Ativa' em
+  TCC 1 e TCC 2, a mesma conta da listagem de docentes da spec 002), a seção "Pedidos de orientação"
+  MUST mostrar o alerta visual MO-28. Ao aceitar um pedido (de orientação ou de troca) que leva o
+  docente a mais de 5 orientandos, o sistema MUST exibir, depois da MO-15, o aviso da MO-28. O
+  alerta MUST NOT bloquear o aceite. Coorientações não contam e o aceite de convite não mostra o
+  aviso.
 
 ### Key Entities *(reaproveitadas da spec 001; nenhuma nova)*
 
@@ -1107,6 +1130,7 @@ a 005. Todos os textos entre aspas nos FR acima são cópia exata das US.
 | MO-25 | Aviso ao Aluno: coorientador externo reaproveitado pelo e-mail | "Este coorientador já estava cadastrado: foram mantidos o nome e a instituição registrados." | Clarifications Q13; FR-028 | A validar |
 | MO-26 | Link e notificação: pedido ou convite cancelado com a turma arquivada | Link: "Este pedido foi cancelado porque a turma foi arquivada." / "Este convite foi cancelado porque a turma foi arquivada." / Notificação ao docente: "O {pedido de orientação ou convite de coorientação} de {nome} foi cancelado porque a turma {identificador} foi arquivada." | Clarifications Q17; FR-050, FR-053; spec 004, FR-007 (Q-117: arquivar cancela os pedidos e convites pendentes) | A validar |
 | MO-27 | Notificação e e-mail ao Professor da Disciplina: pedido recusado (assunto: "SIGTCC: orientação recusada") | "{docente} recusou o pedido de orientação de {nome} na turma {identificador}." | US-18 D; RBN-CAD-10.2; Clarifications Q9 (revisão de 2026-11-10; Q-99) | A validar |
+| MO-28 | Alerta de orientandos na tela Orientações: antes do aceite (seção "Pedidos de orientação") e depois do aceite | Antes: "Você já possui {total} orientandos. A recomendação é de até 5; o aceite de um novo pedido não é bloqueado." / Depois: "Você passou a ter {total} orientandos, acima da recomendação de 5." | US-18 E6; RBN-CAD-11.3; FR-054; Clarifications de 2026-12-07 (Q-162); DF-18-01, DF-18-02 | A validar |
 
 ## Success Criteria *(mandatory)*
 

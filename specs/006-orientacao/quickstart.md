@@ -43,6 +43,11 @@ Dados mínimos, criados pela interface ou pelas fábricas de `tests/apoio_orient
 5. A1 troca para D2 ("Trocar de orientador"). D2 aciona "Ver proposta" e vê o Resumo (IC-05) e
    depois "Aceitar". **Esperado**: D1 recebe MO-05 e perde A1 da tela de orientandos e o acesso às
    atas (Q10). A seção Orientação de A1 mostra D2 e o histórico (FR-049).
+5a. Docente com 5 orientandos ativos (TCC 1 + TCC 2) recebe um novo pedido. **Esperado**: a seção
+   "Pedidos de orientação" mostra o alerta amarelo da MO-28 ("Você já possui 5 orientandos...").
+   Acione "Aceitar". **Esperado**: o aceite é gravado, a MO-15 aparece e, logo abaixo, o aviso
+   "Você passou a ter 6 orientandos, acima da recomendação de 5." Com 4 orientandos, nenhum alerta
+   (FR-054; DF-18-01, DF-18-02).
 6. D1 abre o link antigo do pedido de A1: **Esperado** "Aceito" com data e hora, sem botões.
 
 ## 3. Coorientação (US-45, US-36)
