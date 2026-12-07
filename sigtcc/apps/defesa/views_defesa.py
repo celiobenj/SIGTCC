@@ -155,15 +155,38 @@ def _tccs_para_o_formulario(request):
     return tccs
 
 
+def _turma_arquivada_no_envio(request):
+    """No envio do Agendar, o TCC escolhido cuja turma foi arquivada com o formulário aberto
+    (DF-21-01): a lista de elegíveis já o exclui, e sem esta conferência a tela mostraria a E2 ou
+    a recusa do campo TCC em vez da MT25. Só para quem agenda o TCC (pode_agendar), para não
+    revelar nada a outros docentes. [US-21][RBN-DEF-01.3][RBN-CAD-04.5][FR-003]
+    """
+    if request.method != "POST":
+        return False
+    tcc_id = id_valido(request.POST.get("tcc", ""))  # [Q-153]
+    if tcc_id is None:
+        return False
+    tcc = TCCs.objects.select_related("tcc_tur__tur_cur").filter(pk=tcc_id).first()
+    return (
+        tcc is not None
+        and turma_arquivada(tcc.tcc_tur)
+        and permissoes_defesa.pode_agendar(request.user, tcc)
+    )
+
+
 @perfil_requerido("docente")
 def agendar(request):
     """ "Agendar sessão de defesa" (US-21 e US-23; botão Agendar: US-22 e US-24). Sem TCC
     elegível, não abre o formulário e volta com a E2. Recusas do serviço voltam ao formulário com
     a mensagem, sem gravar nada; sucesso volta à tela de origem com "Defesa agendada com
-    sucesso". [US-21][US-22][US-23][US-24][RBN-DEF-01.1][RBN-DEF-01.3][RBN-DEF-03.1]
-    [RBN-DEF-03.2][FR-001 a FR-006][FR-014 a FR-016][FR-018]
+    sucesso". Turma do TCC arquivada com o formulário aberto: volta com a MT25, sem gravar
+    (DF-21-01). [US-21][US-22][US-23][US-24][RBN-DEF-01.1][RBN-DEF-01.3][RBN-DEF-03.1]
+    [RBN-DEF-03.2][RBN-CAD-04.5][FR-001 a FR-006][FR-014 a FR-016][FR-018]
     """
     voltar = _origem(request)
+    if _turma_arquivada_no_envio(request):
+        messages.warning(request, mensagens_cadastro.MT25_TURMA_ARQUIVADA)
+        return redirect(voltar)
     tccs = _tccs_para_o_formulario(request)
     if not tccs.exists():
         messages.error(request, mensagens.NENHUM_TCC_DISPONIVEL)

@@ -462,6 +462,10 @@ outras histórias.
   **já recusa** o encerramento nesse caso (`STATUS_SESSAO_ATIVA`, mensagem MT30), com teste
   existente (`test_us09_exclusao.py`); esta spec não altera esse comportamento. Quem quiser
   encerrar a participação precisa primeiro cancelar ou reagendar a sessão.
+- A turma do TCC é arquivada enquanto o formulário "Agendar sessão de defesa" está aberto? O envio
+  não grava nada e volta à tela de origem com a mensagem das telas de turma, "Esta turma está
+  arquivada e só pode ser consultada." (MT25), e não com "Nenhum TCC disponível para agendamento"
+  (DF-21-01, CT-21-21). Vale só para quem agenda o TCC (FR-003).
 - O que acontece com a banca quando um Membro Externo recém-cadastrado (fluxo B da US-23) nunca
   ativa a conta? A sessão é agendada normalmente (a conta "Aguardando Ativação" não impede a
   indicação na banca); a notificação por e-mail é enviada ao endereço cadastrado, e o acesso real
