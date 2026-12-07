@@ -420,6 +420,13 @@ def alunos_da_turma(turma):
             ori_tcc__tcc_tur=turma, ori_status=StatusOrientacao.ATIVA
         )
     }
+    # DF-73-01 (CT-73-11): TCCs com sessão de defesa ativa, numa só consulta, para o bloco não
+    # mostrar "Transferir" (MT-18; US-08 E8). [US-08][RBN-CAD-05.6]
+    com_sessao_ativa = set(
+        Defesas.objects.filter(
+            def_tcc__tcc_tur=turma, def_status__in=STATUS_SESSAO_ATIVA
+        ).values_list("def_tcc_id", flat=True)
+    )
     cursos = {
         e.eqc_codigo_uea: e.eqc_cur
         for e in EquivalenciaCursos.objects.select_related("eqc_cur").filter(
@@ -443,7 +450,11 @@ def alunos_da_turma(turma):
                 "titulo": (tcc.tcc_titulo or "") if tcc else "",
                 "area": tcc.tcc_ari.ari_nome if tcc and tcc.tcc_ari_id else "",
                 "orientador": orientadores.get(tcc.pk, "") if tcc else "",
-                "transferivel": bool(tcc and tcc.tcc_status in STATUS_TCC_TRANSFERIVEL),
+                "transferivel": bool(
+                    tcc
+                    and tcc.tcc_status in STATUS_TCC_TRANSFERIVEL
+                    and tcc.pk not in com_sessao_ativa
+                ),
             }
         )
     return linhas

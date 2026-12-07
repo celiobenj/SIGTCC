@@ -113,6 +113,53 @@ class TransferenciaTest(TesteTurmas):
             AlunosTurmas.objects.filter(mat_alu=self.aluno, mat_tur=self.origem).exists()
         )
 
+    # ---------------------------------------------- DF-73-01 (CT-73-11): botão com sessão ativa
+
+    def apto_com_sessao(self, status):
+        """TCC 'Apto para Defesa' com uma sessão no status pedido. [US-08][RBN-CAD-05.6]"""
+        self.tcc.tcc_status = StatusTCC.APTO_PARA_DEFESA
+        self.tcc.save(update_fields=["tcc_status"])
+        return criar_defesa_de(self.tcc, status)
+
+    def ficha(self):
+        return self.client.get(
+            reverse("cadastro:painel_aluno", args=[self.origem.pk, self.aluno.pk])
+        )
+
+    def test_df7301_ficha_sem_transferir_com_sessao_ativa(self):
+        """Dado sessão Agendada, Reagendada ou Em Andamento, então a ficha do aluno não mostra
+        "Transferir", e o POST direto é recusado com a MT-18 (US-08 E8). [RBN-CAD-05.6]"""
+        for status in ("Agendada", "Reagendada", "Em Andamento"):
+            with self.subTest(status=status):
+                sessao = self.apto_com_sessao(status)
+                self.assertNotContains(self.ficha(), self.url())
+                resposta = self.transferir()
+                self.assertContains(resposta, mensagens.MT18_TRANSFERENCIA_SESSAO)
+                self.assertTrue(
+                    AlunosTurmas.objects.filter(mat_alu=self.aluno, mat_tur=self.origem).exists()
+                )
+                sessao.delete()
+
+    def test_df7301_aba_alunos_da_secretaria_sem_transferir_com_sessao_ativa(self):
+        self.apto_com_sessao("Agendada")
+        self.client.force_login(criar_secretaria(curso=curso(EC)))
+        pagina = self.client.get(reverse("cadastro:turma", args=[self.origem.pk]))
+        self.assertContains(pagina, self.aluno.alu.usu_nome)
+        self.assertNotContains(pagina, self.url())
+
+    def test_df7301_sem_sessao_ativa_continua_transferivel(self):
+        """Apto para Defesa sem sessão ativa (só Realizada ou Cancelada): "Transferir" aparece na
+        ficha e no bloco da Secretaria, e a transferência acontece. [RBN-CAD-05.6]"""
+        self.apto_com_sessao("Cancelada")
+        self.assertContains(self.ficha(), self.url())
+        self.client.force_login(criar_secretaria(curso=curso(EC)))
+        pagina = self.client.get(reverse("cadastro:turma", args=[self.origem.pk]))
+        self.assertContains(pagina, self.url())
+        self.transferir()
+        self.assertTrue(
+            AlunosTurmas.objects.filter(mat_alu=self.aluno, mat_tur=self.destino).exists()
+        )
+
     # ------------------------------------------------------------------ recusas e destinos
 
     def test_mt17_tcc_fora_de_em_andamento_ou_apto(self):
