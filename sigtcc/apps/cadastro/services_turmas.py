@@ -256,10 +256,16 @@ class ErroTurma(Exception):
         self.campo = campo
 
 
-def turmas_visiveis(usuario, arquivadas=False):
+# Valor padrão de curso_id em turmas_visiveis: o Curso Vinculado da Secretaria.
+_CURSO_DO_USUARIO = object()
+
+
+def turmas_visiveis(usuario, arquivadas=False, curso_id=_CURSO_DO_USUARIO):
     """Turmas que o usuário abre: as que o Docente é Professor da Disciplina ou as do curso da
-    Secretaria (spec Q9), ativas ou arquivadas.
-    [US-07][RBN-CAD-04.5][FR-008][FR-010][Q9]
+    Secretaria (spec Q9), ativas ou arquivadas. Para a Secretaria, curso_id é o filtro de Curso
+    da US-39: sem ele, o Curso Vinculado; None, todos os cursos (DF-39-01). O Docente não tem o
+    filtro (US-39 E6).
+    [US-07][US-39][RBN-CAD-04.5][RBN-CAD-14.1][FR-008][FR-010][Q9]
     """
     status = StatusTurma.ARQUIVADA if arquivadas else StatusTurma.ATIVA
     turmas = Turmas.objects.select_related("tur_cur", "tur_dis", "tur_doc__doc").filter(
@@ -269,7 +275,10 @@ def turmas_visiveis(usuario, arquivadas=False):
     if tipo == "docente":
         turmas = turmas.filter(tur_doc_id=usuario.pk)
     elif tipo == "secretaria":
-        turmas = turmas.filter(tur_cur_id=usuario.secretarios.sec_cur_id)
+        if curso_id is _CURSO_DO_USUARIO:
+            curso_id = usuario.secretarios.sec_cur_id
+        if curso_id is not None:
+            turmas = turmas.filter(tur_cur_id=curso_id)
     else:
         return Turmas.objects.none()
     return turmas.order_by("-tur_ano", "-tur_semestre", "tur_identificador")

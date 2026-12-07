@@ -5,11 +5,12 @@
   no corpo, dia e horário, local e código da disciplina; no rodapé, a quantidade de alunos
   matriculados (turma.qtd_alunos, contada na mesma consulta da lista) e a etiqueta "Arquivada".
   Título e subtítulo cortados com reticências, como no protótipo, levam o texto inteiro no title.
+  Sem "link" (turma de outro curso no filtro da Secretaria, US-39), o cartão é só leitura.
   O cartão inteiro é o link recebido em "link": a tela da turma para o Professor e a Secretaria,
   "Meu TCC" para o Aluno.
   [US-07][US-13][RBN-CAD-04.5][FR-010][FR-031]
 {% endcomment %}
-<a class="card-turma" href="{{ link }}">
+{% if link %}<a class="card-turma" href="{{ link }}">{% else %}<div class="card-turma">{% endif %}
   <div class="ct-banner" style="{{ turma.tur_cur.cur_nome|banner_turma }}">
     <h3 title="{{ turma.tur_descricao }} · {{ turma.tur_identificador }}">{{ turma.tur_descricao }} · {{ turma.tur_identificador }}</h3>
     <p title="{{ turma.tur_ano }}/{{ turma.tur_semestre }} · {{ turma.tur_cur.cur_nome }}">{{ turma.tur_ano }}/{{ turma.tur_semestre }} · {{ turma.tur_cur.cur_nome }}</p>
@@ -25,4 +26,4 @@
     <span class="linha"><span class="ms" aria-hidden="true">group</span>{{ turma.qtd_alunos }} aluno{{ turma.qtd_alunos|pluralize }}</span>
     {% if turma.tur_status == "Arquivada" %}<span class="chip">Arquivada</span>{% endif %}
   </div>
-</a>
+{% if link %}</a>{% else %}</div>{% endif %}

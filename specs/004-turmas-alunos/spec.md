@@ -466,7 +466,9 @@ participação de um aluno com TCC Em Andamento e conferir a lista de excluídos
   quando não está 'Ativa'; a tela do aluno mostra sempre o Status da Conta; Q-160) e as ações
   permitidas. A
   Secretaria DEVE ter o item "Turmas" com as turmas do seu curso (ativas e arquivadas), só para
-  consulta e com "Transferir". Nenhum outro perfil abre a turma, nem pelo endereço direto (M-02 da
+  consulta e com "Transferir", e o filtro de Curso da US-39 (RBN-CAD-14.1): valor inicial o Curso
+  Vinculado, com os três cursos e "Todos"; turmas de outro curso aparecem na lista, mas só as do
+  curso dela abrem (DF-39-01, 2026-12-07). Nenhum outro perfil abre a turma, nem pelo endereço direto (M-02 da
   spec 003); o Coordenador de Curso só é Professor da Disciplina das turmas que ele mesmo criou
   (Clarifications, Q9).
   **Grade de cartões** (tela "Turmas" do protótipo de 17/10, só o visual; 2026-11-10): as telas

@@ -14,5 +14,7 @@
     {% if pode_criar %}<a class="fab" href="{% url 'cadastro:turma_nova' %}"><span class="ms">add</span>Nova turma</a>{% endif %}
   </div>
 </div>
+{# DF-39-01 (CT-39-06): filtro de Curso só para a Secretaria (US-39). [US-39][RBN-CAD-14.1] #}
+{% if mostra_filtro_curso %}{% include "includes/filtro_curso.html" %}{% endif %}
 <div class="mt16">{% include "cadastro/turmas/_lista_turmas.html" %}</div>
 {% endblock %}

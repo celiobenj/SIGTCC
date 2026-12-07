@@ -1,0 +1,17 @@
+{% comment %}
+  Filtro de Curso da US-39 (Coordenador e Secretaria): os cursos do NUCOMP e "Todos", com o curso
+  do usuário como valor inicial; troca a lista ao mudar (data-envia-ao-mudar) ou pelo botão, sem
+  JavaScript. A view entrega "cursos" e "filtro" (services_contas.filtro_de_curso).
+  Uso: {% include "includes/filtro_curso.html" %}
+  [US-39][RBN-CAD-14.1][FR-018]
+{% endcomment %}
+<form method="get" class="filtros mt16" aria-label="Filtro de Curso">
+  <div class="campo">
+    <label for="filtro-curso">Curso</label>
+    <select id="filtro-curso" name="curso" data-envia-ao-mudar>
+      {% for curso in cursos %}<option value="{{ curso.pk }}"{% if filtro == curso.pk|stringformat:"s" %} selected{% endif %}>{{ curso.cur_nome }}</option>{% endfor %}
+      <option value="todos"{% if filtro == "todos" %} selected{% endif %}>Todos</option>
+    </select>
+  </div>
+  <noscript><button type="submit" class="btn txt">Filtrar</button></noscript>
+</form>

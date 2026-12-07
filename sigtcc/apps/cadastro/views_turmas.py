@@ -24,12 +24,14 @@ from sigtcc.apps.cadastro.forms_turmas import (
     TransferenciaForm,
     TurmaForm,
 )
+from sigtcc.apps.cadastro.models import Cursos
 from sigtcc.apps.cadastro.permissoes import (
     perfil_requerido,
     pode_alterar_turma,
     pode_transferir,
     tipo_conta,
 )
+from sigtcc.apps.cadastro.services_contas import filtro_de_curso
 from sigtcc.apps.cadastro.services_turmas import (
     ALTERAR,
     CONSULTAR,
@@ -100,16 +102,37 @@ def _com_qtd_alunos(turmas):
     return turmas.annotate(qtd_alunos=Count("alunosturmas"))
 
 
+def _turmas_com_filtro(request, arquivadas):
+    """Turmas da tela e o contexto do filtro de Curso: só a Secretaria tem o filtro (US-39), com
+    o Curso Vinculado como valor inicial e a opção Todos; "curso_proprio" diz quais cartões abrem a
+    turma (os do curso dela; spec Q9). DF-39-01 (CT-39-06).
+    [US-07][US-39][RBN-CAD-14.1][FR-010][Q9]
+    """
+    if tipo_conta(request.user) != "secretaria":
+        return _com_qtd_alunos(services_turmas.turmas_visiveis(request.user, arquivadas)), {}
+    cur_id, filtro = filtro_de_curso(request.user, request.GET.get("curso"))
+    turmas = services_turmas.turmas_visiveis(request.user, arquivadas, curso_id=cur_id)
+    contexto = {
+        "mostra_filtro_curso": True,
+        "cursos": Cursos.objects.order_by("cur_nome"),
+        "filtro": filtro,
+        "curso_proprio": request.user.secretarios.sec_cur_id,
+    }
+    return _com_qtd_alunos(turmas), contexto
+
+
 @perfil_requerido("docente", "secretaria")
 def turmas(request):
     """Turmas ativas do Docente (Professor da Disciplina) ou do curso da Secretaria (Q9).
 
     [US-07][FR-010][Q9]
     """
+    lista, filtro = _turmas_com_filtro(request, arquivadas=False)
     contexto = {
-        "turmas": _com_qtd_alunos(services_turmas.turmas_visiveis(request.user)),
+        "turmas": lista,
         "pode_criar": tipo_conta(request.user) == "docente",
         "arquivadas": False,
+        **filtro,
     }
     return render(request, "cadastro/turmas/lista.html", contexto)
 
@@ -117,11 +140,8 @@ def turmas(request):
 @perfil_requerido("docente", "secretaria")
 def turmas_arquivadas(request):
     """Área de turmas arquivadas, só para consulta (RBN-CAD-04.5). [US-07][FR-008][FR-010]"""
-    contexto = {
-        "turmas": _com_qtd_alunos(services_turmas.turmas_visiveis(request.user, arquivadas=True)),
-        "pode_criar": False,
-        "arquivadas": True,
-    }
+    lista, filtro = _turmas_com_filtro(request, arquivadas=True)
+    contexto = {"turmas": lista, "pode_criar": False, "arquivadas": True, **filtro}
     return render(request, "cadastro/turmas/arquivadas.html", contexto)
 
 
