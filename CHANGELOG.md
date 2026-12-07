@@ -13,6 +13,17 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 - DF-06-01 (CT-06-17): validade dos Membros Externos depois do cancelamento da sessão. Verificado:
   as validades diferentes seguem a US-06 (fluxos C e F), sem mudança de código. Teste de
   regressão acrescentado pelo cancelamento da Defesa.
+- DF-23-01 (CT-23-05): o "Alterar banca" ganha o atalho "O Membro Externo não está na lista?
+  Cadastrar", como o agendamento; na volta, o membro recém-cadastrado fica no campo em foco e os
+  demais campos, inclusive a Justificativa, ficam preenchidos.
+- DF-21-01 (CT-21-21): com a turma arquivada enquanto o formulário Agendar está aberto, o envio
+  mostra "Esta turma está arquivada e só pode ser consultada." (MT25), sem gravar, em vez de
+  "Nenhum TCC disponível para agendamento".
+- DF-21-02 (CT-21-27): o botão "Agendar defesa" da tela Defesas aparece só para quem agenda no
+  curso (Orientador em Eng. Comp.; Professor da Disciplina em SI e LIC), não para Orientadores de
+  SI e LIC.
+- DF-40-01 (CT-40-03): na tela Defesas, os atalhos Esta Semana, Este Mês e Próximos 30 Dias
+  preenchem Data Inicial e Data Final, como nos Relatórios; o Período Letivo continua sem datas.
 - DF-18-01 e DF-18-02 (CT-18-03 e CT-18-04): o docente com 5 ou mais orientandos não tinha alerta
   ao aceitar um pedido. A tela Orientações passa a mostrar o alerta na seção "Pedidos de
   orientação" e, ao passar de 5, um aviso depois da MO-15, sem bloquear o aceite (MO-28; Q-162).

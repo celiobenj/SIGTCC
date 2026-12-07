@@ -462,6 +462,10 @@ outras histórias.
   **já recusa** o encerramento nesse caso (`STATUS_SESSAO_ATIVA`, mensagem MT30), com teste
   existente (`test_us09_exclusao.py`); esta spec não altera esse comportamento. Quem quiser
   encerrar a participação precisa primeiro cancelar ou reagendar a sessão.
+- A turma do TCC é arquivada enquanto o formulário "Agendar sessão de defesa" está aberto? O envio
+  não grava nada e volta à tela de origem com a mensagem das telas de turma, "Esta turma está
+  arquivada e só pode ser consultada." (MT25), e não com "Nenhum TCC disponível para agendamento"
+  (DF-21-01, CT-21-21). Vale só para quem agenda o TCC (FR-003).
 - O que acontece com a banca quando um Membro Externo recém-cadastrado (fluxo B da US-23) nunca
   ativa a conta? A sessão é agendada normalmente (a conta "Aguardando Ativação" não impede a
   indicação na banca); a notificação por e-mail é enviada ao endereço cadastrado, e o acesso real
@@ -499,7 +503,11 @@ outras histórias.
 - **FR-003** [RBN-DEF-01.3]: O sistema MUST restringir quem pode agendar conforme o curso do TCC:
   só o Orientador em Engenharia de Computação; só o Professor da Disciplina em Sistemas de
   Informação e Licenciatura em Computação; e MUST restringir a ação a TCCs "Apto para Defesa" sem
-  outra sessão "Agendada", "Reagendada" ou "Em Andamento".
+  outra sessão "Agendada", "Reagendada" ou "Em Andamento". O botão "Agendar defesa" da tela
+  Defesas MUST aparecer só para quem agenda em algum curso por essa regra, em turma ativa
+  (orientação ativa em Engenharia de Computação; Professor da Disciplina em Sistemas de
+  Informação e Licenciatura em Computação), mesmo sem TCC "Apto para Defesa", para a E2 da US-21
+  continuar alcançável (DF-21-02, CT-21-27).
 - **FR-004** [RBN-DEF-01.1]: O sistema MUST limpar o campo Local ou Link da Videochamada já
   preenchido quando o Formato da Sessão for trocado, exibindo o campo correspondente ao novo
   formato.
@@ -529,7 +537,8 @@ outras histórias.
 - **FR-010** [RBN-DEF-02.3]: O sistema MUST permitir, a partir do campo de 1º/2º Avaliador ou
   Suplente, o cadastro rápido de um Membro Externo ausente da lista (Nome Completo, E-mail,
   Titulação, Instituição de Origem), gravando a conta "Aguardando Ativação" e deixando-a disponível
-  no campo que estava sendo preenchido.
+  no campo que estava sendo preenchido. O atalho vale no agendamento e no "Alterar banca" (FR-011),
+  e a volta mantém os demais campos já preenchidos, inclusive a Justificativa (DF-23-01).
 - **FR-011** [RBN-DEF-02.4]: O sistema MUST permitir, com a sessão "Agendada" ou "Reagendada", que
   o perfil autorizado a agendar o TCC (FR-003: Orientador em Engenharia de Computação, Professor
   da Disciplina em Sistemas de Informação e Licenciatura em Computação) altere o 1º Avaliador, o
@@ -617,7 +626,10 @@ outras histórias.
   datas sejam válidas no formato esperado. O atalho Período Letivo mostra as sessões cujo TCC é
   de turma do período letivo atual (Ano e Semestre da turma, RBN-DEF-01.5), que é o maior ano e
   semestre entre as turmas ativas; sem turma ativa, o do calendário (janeiro a junho = 1, julho a
-  dezembro = 2) (Clarifications 2026-10-31).
+  dezembro = 2) (Clarifications 2026-10-31). Os atalhos Esta Semana, Este Mês e Próximos 30 Dias
+  MUST preencher Data Inicial e Data Final com o intervalo aplicado, como nos Relatórios (spec
+  010); trocar de atalho descarta as datas do anterior; o Período Letivo continua sem datas
+  (DF-40-01, CT-40-03).
 - **FR-026** [RBN-DEF-01.4]: O sistema MUST oferecer o filtro de Status (Agendada, Reagendada, Em Andamento,
   Realizada, Cancelada ou Todos), combinável com o filtro de período.
 - **FR-027** [RBN-CAD-14.1]: Para o Coordenador de Curso e a Secretaria, o sistema MUST aplicar o
