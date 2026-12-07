@@ -70,6 +70,7 @@ pendente e o de Lic. Comp., cuja sessão foi cancelada. Sessões existentes: uma
 | k | Como a Secretaria de Eng. Comp., abrir a sessão Reagendada → "Reagendar" para outra data, e depois "Cancelar sessão" de outra | status Reagendada/Cancelada; TCC continua Apto; avisos (US-24 B e C) |
 | l | Abrir "Histórico" de uma sessão | linha do tempo com responsável, horários anterior e novo e justificativa; "Sistema" no início automático (US-40) |
 | m | Como Coordenador e Secretaria, trocar o filtro de Curso e os atalhos de período e de Status | a lista recarrega com os filtros combinados; datas invertidas e 31/02 mostram as mensagens da US-40 |
+| m2 | Na tela Defesas, escolher Esta Semana, Este Mês e Próximos 30 Dias, filtrando a cada troca, e voltar a Período Letivo | cada atalho preenche Data Inicial e Data Final com o intervalo; o Período Letivo deixa as datas vazias (DF-40-01) |
 | n | Como Fernando (Professor de Eng. Comp.) ou um Coordenador, abrir uma sessão pelo endereço direto | "Você não tem permissão para visualizar esta defesa" (US-40 E5) |
 
 ## 3. Início automático

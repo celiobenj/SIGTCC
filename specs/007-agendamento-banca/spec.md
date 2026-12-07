@@ -626,7 +626,10 @@ outras histórias.
   datas sejam válidas no formato esperado. O atalho Período Letivo mostra as sessões cujo TCC é
   de turma do período letivo atual (Ano e Semestre da turma, RBN-DEF-01.5), que é o maior ano e
   semestre entre as turmas ativas; sem turma ativa, o do calendário (janeiro a junho = 1, julho a
-  dezembro = 2) (Clarifications 2026-10-31).
+  dezembro = 2) (Clarifications 2026-10-31). Os atalhos Esta Semana, Este Mês e Próximos 30 Dias
+  MUST preencher Data Inicial e Data Final com o intervalo aplicado, como nos Relatórios (spec
+  010); trocar de atalho descarta as datas do anterior; o Período Letivo continua sem datas
+  (DF-40-01, CT-40-03).
 - **FR-026** [RBN-DEF-01.4]: O sistema MUST oferecer o filtro de Status (Agendada, Reagendada, Em Andamento,
   Realizada, Cancelada ou Todos), combinável com o filtro de período.
 - **FR-027** [RBN-CAD-14.1]: Para o Coordenador de Curso e a Secretaria, o sistema MUST aplicar o
