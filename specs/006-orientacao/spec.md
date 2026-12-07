@@ -314,6 +314,18 @@ desta spec até a validação; a D3, a D4, a D7 e a D9 foram decididas por Céli
   O aceite não é bloqueado. A conta é a da listagem de docentes (orientações 'Ativa' em TCC 1 e
   TCC 2; coorientações não contam). Textos provisórios na MO-28. Acrescentados o cenário 18 da User
   Story 2 e o FR-054.
+- Q-163 (grupo E: DF-45-01 a 03, DF-19-01 e 02, DF-61-01 e 02, DF-62-01; decisão de Julia Cohen
+  em 2026-12-07, a confirmar pela PO): como o campo com limite avisa o usuário? O `maxlength`
+  impede digitar além do limite, então o cenário "informa 1.001 caracteres e salva → mensagem" da
+  US-19 E4 não acontece na tela. → A: **o campo mantém o `maxlength`, mostra o contador
+  "Caracteres restantes: N" e, ao chegar a 0, o contador fica em vermelho e a mensagem de limite
+  aparece junto ao campo**; o servidor continua recusando o texto acima do limite com a mesma
+  mensagem. Vale para Pauta, Metas e Comentário da ata (US-19) e para Nome, E-mail e Instituição do
+  coorientador externo (US-45). Ajustados a US-19 (passo 5, fluxo D, E4 e cenário 12) e a US-45
+  (fluxo A, E4 e novo cenário 15) na cópia de `docs/fonte/`, o cenário 12 da User Story 4, os
+  FR-021, FR-024 e FR-028 e o novo FR-055; a mensagem do E-mail, sem texto nas US, é a MO-29
+  (provisória). As "US-61" e "US-62" citadas no guia de correções não existem na v3.4: os CT-61 e
+  CT-62 cobrem a edição e o comentário da ata, que são da US-19.
 
 
 ## User Scenarios & Testing *(mandatory)*
@@ -513,8 +525,11 @@ conferir a ordem e a visibilidade para o Professor da Disciplina.
     salva e vê "A Data do Encontro não pode ser futura".
 11. **Given** a janela de registro, **When** deixa as Metas em branco, **Then** não salva e o campo é
     destacado.
-12. **Given** o Orientador comentando, **When** informa 1.001 caracteres, **Then** não salva e vê
-    "Informe o comentário com até 1.000 caracteres" (MO-19).
+12. **Given** o Orientador comentando, **When** digita até o limite de 1.000 caracteres, **Then** o
+    contador mostra "Caracteres restantes: 0" em vermelho, o campo não aceita mais caracteres e a
+    MO-19 ("Informe o comentário com até 1.000 caracteres") aparece junto ao campo; o mesmo na Pauta
+    e nas Metas (2.000), no registro e na edição; um POST acima do limite não salva e mostra a
+    mesma MO-19 (FR-055; Clarifications de 2026-12-07, grupo E).
 13. **Given** uma ata, **When** o Aluno abre a lista, **Then** vê "Editar", mas não "Comentar".
 14. **Given** uma ata, **When** o Professor da Disciplina abre as atas, **Then** não vê "Registrar
     ata", "Editar" nem "Comentar".
@@ -882,8 +897,8 @@ Pontos de contato acrescentados na revisão (Clarifications Q16, que substitui a
 - **FR-021** [RBN-CAD-11.1; US-19 passo 3]: A janela "Registrar ata de orientação" MUST ter Data do
   Encontro (calendário, DD/MM/AAAA, obrigatória, não futura — "A Data do Encontro não pode ser
   futura"), Pauta Discutida e Metas Acordadas (obrigatórias, até 2.000 caracteres cada) e os botões
-  "Cancelar" e "Salvar"; campo em branco MUST ser destacado e texto acima do limite MUST mostrar a
-  MO-19.
+  "Cancelar" e "Salvar"; campo em branco MUST ser destacado; Pauta e Metas MUST ter o contador e
+  o aviso de limite do FR-055, e texto acima do limite que chegue ao servidor MUST mostrar a MO-19.
 - **FR-022** [RBN-CAD-11.1]: A ata MUST poder ser registrada pelo Aluno (aba Meu TCC, seção "Atas de
   orientação", com a quantidade de encontros e os botões "Registrar ata" e "Ver atas"), pelo
   Orientador e pelo Coorientador com coorientação aceita (linha da tela de orientandos), exibindo
@@ -895,8 +910,8 @@ Pontos de contato acrescentados na revisão (Clarifications Q16, que substitui a
   quem perde o vínculo perde o acesso (Clarifications D4). No TCC 2, as atas do TCC 1 do mesmo aluno
   MUST aparecer abaixo, só para consulta, identificadas pela turma de TCC 1 (Q6).
 - **FR-024** [RBN-CAD-11.2]: Aluno, Orientador e Coorientador MUST poder editar a ata (mesmas
-  regras); Orientador e Coorientador MUST poder comentar (até 1.000 caracteres, com a MO-19 acima
-  do limite); o Aluno MUST NOT
+  regras); Orientador e Coorientador MUST poder comentar (até 1.000 caracteres, com o contador e o
+  aviso de limite do FR-055 e a MO-19 acima do limite); o Aluno MUST NOT
   ver "Comentar"; o Professor da Disciplina só consulta.
 - **FR-025** [RBN-CAD-11.2; RBN-CAD-04.5]: Com a turma arquivada, as atas MUST ficar só para
   consulta; o docente com convite de coorientação pendente MUST NOT ver o trabalho nem as atas.
@@ -924,8 +939,8 @@ Pontos de contato acrescentados na revisão (Clarifications Q16, que substitui a
   'Ativa' que não sejam o orientador, coorientadores já registrados nem docentes com convite
   pendente no trabalho (Clarifications D8), e enviar convite (MO-07); o tipo "Externo ao NUCOMP" MUST
   pedir Nome Completo (obrigatório, só letras, acentos e espaços, até 150), E-mail
-  (opcional, nome@domínio, até 100) e Instituição de Origem (opcional, até 150), sem convite e sem
-  acesso; e-mail repetido no trabalho MUST ser recusado com "Este e-mail já está registrado como
+  (opcional, nome@domínio, até 100) e Instituição de Origem (opcional, até 150), com o contador e o
+  aviso de limite do FR-055, sem convite e sem acesso; e-mail repetido no trabalho MUST ser recusado com "Este e-mail já está registrado como
   coorientador"; um e-mail já cadastrado em outro trabalho MUST reaproveitar o registro existente
   sem alterar Nome e Instituição e avisar o aluno com a MO-25 (Clarifications Q13). Cada registro MUST notificar o Orientador
   (MO-08); não há limite de quantidade.
@@ -1081,6 +1096,18 @@ Pontos de contato acrescentados na revisão (Clarifications Q16, que substitui a
   docente a mais de 5 orientandos, o sistema MUST exibir, depois da MO-15, o aviso da MO-28. O
   alerta MUST NOT bloquear o aceite. Coorientações não contam e o aceite de convite não mostra o
   aviso.
+- **FR-055** [RBN-CAD-10.3; RBN-CAD-11.1; RBN-CAD-11.2; US-19 E4; US-45 E4; Clarifications de
+  2026-12-07, grupo E; DF-45-01 a 03, DF-19-01 e 02, DF-61-01 e 02, DF-62-01]: Os campos com limite
+  desta feature — Pauta Discutida e Metas Acordadas (2.000, no registro e na edição da ata),
+  Comentário (1.000) e, no coorientador externo, Nome Completo (150), E-mail (100) e Instituição de
+  Origem (150) — MUST manter o `maxlength` e mostrar abaixo o contador "Caracteres restantes: N".
+  Ao chegar a 0, o contador MUST ficar em vermelho e o sistema MUST exibir, junto ao campo, a
+  mensagem de limite do campo: MO-19 (Pauta, Metas e Comentário), "O nome deve conter apenas
+  letras e até 150 caracteres" (Nome, spec 002), MO-29 (E-mail) e "Informe a instituição com até
+  150 caracteres" (Instituição, spec 002). O servidor MUST continuar recusando texto acima do limite
+  com a mesma mensagem. O contador e o aviso são um só componente (`static/js/contador.js`), com o
+  limite lido do `maxlength` e a mensagem de um data-atributo preenchido com as constantes de
+  `mensagens.py`, e o aviso é anunciado com `aria-live="polite"`.
 
 ### Key Entities *(reaproveitadas da spec 001; nenhuma nova)*
 
@@ -1134,6 +1161,7 @@ a 005. Todos os textos entre aspas nos FR acima são cópia exata das US.
 | MO-26 | Link e notificação: pedido ou convite cancelado com a turma arquivada | Link: "Este pedido foi cancelado porque a turma foi arquivada." / "Este convite foi cancelado porque a turma foi arquivada." / Notificação ao docente: "O {pedido de orientação ou convite de coorientação} de {nome} foi cancelado porque a turma {identificador} foi arquivada." | Clarifications Q17; FR-050, FR-053; spec 004, FR-007 (Q-117: arquivar cancela os pedidos e convites pendentes) | A validar |
 | MO-27 | Notificação e e-mail ao Professor da Disciplina: pedido recusado (assunto: "SIGTCC: orientação recusada") | "{docente} recusou o pedido de orientação de {nome} na turma {identificador}." | US-18 D; RBN-CAD-10.2; Clarifications Q9 (revisão de 2026-11-10; Q-99) | A validar |
 | MO-28 | Alerta de orientandos na tela Orientações: antes do aceite (seção "Pedidos de orientação") e depois do aceite | Antes: "Você já possui {total} orientandos. A recomendação é de até 5; o aceite de um novo pedido não é bloqueado." / Depois: "Você passou a ter {total} orientandos, acima da recomendação de 5." | US-18 E6; RBN-CAD-11.3; FR-054; Clarifications de 2026-12-07 (Q-162); DF-18-01, DF-18-02 | A validar |
+| MO-29 | Limite do E-mail do coorientador externo (contador em 0 e servidor) | "Informe o e-mail com até 100 caracteres" | US-45 E4 (sem texto exato); FR-055; Clarifications de 2026-12-07, grupo E (Q-163); DF-45-02 | A validar |
 
 ## Success Criteria *(mandatory)*
 
