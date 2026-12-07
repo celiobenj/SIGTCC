@@ -1264,7 +1264,11 @@ def contexto_painel(professor, tur_id, alu_id):
         and turma_tem_orientador_automatico(turma)
         and tcc.tcc_status in STATUS_TCC_TRANSFERIVEL
         and not sessao_de_defesa_ativa(tcc),
-        "pode_encerrar": ativa and aluno_pode_ser_encerrado(tcc),
+        # DF-74-01 (CT-74-11): sem "Encerrar participação" com sessão de defesa ativa, a mesma
+        # regra do serviço encerrar_participacao (MT-30; spec 004 Q14). [US-09][RBN-CAD-08.4]
+        "pode_encerrar": ativa
+        and aluno_pode_ser_encerrado(tcc)
+        and not sessao_de_defesa_ativa(tcc),
         "pode_excluir": ativa and aluno_pode_ser_excluido(tcc),
     }
 

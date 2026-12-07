@@ -420,8 +420,9 @@ def alunos_da_turma(turma):
             ori_tcc__tcc_tur=turma, ori_status=StatusOrientacao.ATIVA
         )
     }
-    # DF-73-01 (CT-73-11): TCCs com sessão de defesa ativa, numa só consulta, para o bloco não
-    # mostrar "Transferir" (MT-18; US-08 E8). [US-08][RBN-CAD-05.6]
+    # DF-73-01 e DF-74-01 (CT-73-11, CT-74-11): TCCs com sessão de defesa ativa, numa só
+    # consulta: sem "Transferir" (MT-18; US-08 E8) nem "Encerrar participação" (MT-30; Q14).
+    # [US-08][US-09][RBN-CAD-05.6][RBN-CAD-08.4]
     com_sessao_ativa = set(
         Defesas.objects.filter(
             def_tcc__tcc_tur=turma, def_status__in=STATUS_SESSAO_ATIVA
@@ -445,7 +446,7 @@ def alunos_da_turma(turma):
                 "tcc": tcc,
                 "status_tcc": tcc.tcc_status if tcc else "",
                 "encerrado": bool(tcc and participacao_encerrada(tcc)),
-                "encerravel": aluno_pode_ser_encerrado(tcc),
+                "encerravel": aluno_pode_ser_encerrado(tcc) and tcc.pk not in com_sessao_ativa,
                 # Spec 006 (IC-02; FR-017): dados do bloco.
                 "titulo": (tcc.tcc_titulo or "") if tcc else "",
                 "area": tcc.tcc_ari.ari_nome if tcc and tcc.tcc_ari_id else "",

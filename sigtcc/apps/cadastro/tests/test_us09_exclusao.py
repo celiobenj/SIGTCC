@@ -387,6 +387,36 @@ class EncerramentoTest(TesteTurmas):
                 self.assertContains(self.encerrar(aluno=aluno), mensagens.MT30_ENCERRAMENTO_SESSAO)
                 self.assertEqual(tcc_de(aluno, self.turma).tcc_status, StatusTCC.APTO_PARA_DEFESA)
 
+    def ficha(self, aluno):
+        return self.client.get(reverse("cadastro:painel_aluno", args=[self.turma.pk, aluno.pk]))
+
+    def url_encerrar(self, aluno):
+        return reverse("cadastro:aluno_encerrar", args=[self.turma.pk, aluno.pk])
+
+    def test_df7401_ficha_sem_encerrar_com_sessao_ativa(self):
+        """DF-74-01 (CT-74-11): com sessão Agendada, Reagendada ou Em Andamento, a ficha do aluno
+        não mostra "Encerrar participação", e o POST direto é recusado com a MT-30 (US-09).
+        [US-09][RBN-CAD-08.4][Q14]"""
+        for status in ("Agendada", "Reagendada", "Em Andamento"):
+            with self.subTest(status=status):
+                aluno = matricular_aluno(self.turma, status_tcc=StatusTCC.APTO_PARA_DEFESA)
+                criar_defesa_de(tcc_de(aluno, self.turma), status)
+                self.assertContains(self.ficha(aluno), aluno.alu.usu_nome)
+                self.assertNotContains(self.ficha(aluno), self.url_encerrar(aluno))
+                self.assertContains(self.encerrar(aluno=aluno), mensagens.MT30_ENCERRAMENTO_SESSAO)
+                self.assertEqual(tcc_de(aluno, self.turma).tcc_status, StatusTCC.APTO_PARA_DEFESA)
+
+    def test_df7401_sem_sessao_ativa_continua_encerravel(self):
+        """Em Andamento sem sessão e Apto com sessão só Realizada: "Encerrar participação"
+        aparece e o encerramento acontece. [US-09][RBN-CAD-08.4]"""
+        apto = matricular_aluno(self.turma, status_tcc=StatusTCC.APTO_PARA_DEFESA)
+        criar_defesa_de(tcc_de(apto, self.turma), "Realizada")
+        for aluno in (self.aluno, apto):
+            with self.subTest(aluno=aluno.pk):
+                self.assertContains(self.ficha(aluno), self.url_encerrar(aluno))
+                self.encerrar(aluno=aluno)
+                self.assertEqual(tcc_de(aluno, self.turma).tcc_status, StatusTCC.DESISTENTE)
+
     def test_q14_q19_pedidos_e_convites_pendentes_cancelados_e_notificados(self):
         docente_pedido = criar_docente_ativo()
         docente_convite = criar_docente_ativo()
