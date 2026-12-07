@@ -338,9 +338,10 @@ def matricular(request, tur_id):
 @perfil_requerido("docente", "secretaria")
 @trata_turma_arquivada
 def aluno_editar(request, tur_id, alu_id):
-    """Edição do Nome Completo e do Curso; a Matrícula é só leitura (RBN-CAD-05.3).
+    """Edição do Nome Completo e do Curso; a Matrícula é só leitura (RBN-CAD-05.3). Curso
+    diferente do da turma: alerta MT-13, como na matrícula (US-08 C, E7).
 
-    [US-08][RBN-CAD-05.3][FR-019][I-7]
+    [US-08][RBN-CAD-05.3][RBN-CAD-05.7][FR-019][I-7]
     """
     registro = services_turmas.turma_para(request.user, tur_id, ALTERAR)
     aluno = services_turmas.vinculo_na_turma(registro, alu_id)
@@ -350,8 +351,13 @@ def aluno_editar(request, tur_id, alu_id):
     )
     if request.method == "POST" and formulario.is_valid():
         dados = formulario.cleaned_data
-        services_turmas.editar_aluno(request.user, tur_id, alu_id, dados["nome"], dados["curso"])
+        avisos = services_turmas.editar_aluno(
+            request.user, tur_id, alu_id, dados["nome"], dados["curso"]
+        )
         messages.success(request, mensagens.MT14_ALUNO_ATUALIZADO)
+        # DF-72-01 (CT-72-08): o alerta de curso divergente, como na matrícula (MT-13).
+        for aviso in avisos:
+            messages.warning(request, aviso)
         return _voltar(request, tur_id, alu_id)
     contexto = {
         "turma": registro,

@@ -851,14 +851,23 @@ def matricular(professor, turma, matricula, nome, codigo_curso):
             _criar_orientacao_automatica(tcc, turma)
         estado = EstadoMatricula.CRIADO if novo else EstadoMatricula.VINCULADO
     criar_entregas_do_aluno(aluno, turma)
-    if curso is not None and curso.pk != turma.tur_cur_id:
-        avisos.append(
-            mensagens.MT13_CURSO_DIVERGENTE.format(
-                curso_aluno=curso.cur_nome, curso_turma=turma.tur_cur.cur_nome
-            )
-        )
+    aviso = aviso_de_curso_divergente(curso, turma)
+    if aviso:
+        avisos.append(aviso)
     return ResultadoMatricula(
         estado, aluno, mensagens.ALUNO_MATRICULADO, avisos, curso_reconhecido=curso is not None
+    )
+
+
+def aviso_de_curso_divergente(curso, turma):
+    """Alerta MT-13 quando o curso reconhecido do aluno é diferente do curso da turma; None sem
+    divergência ou sem curso reconhecido (o código aparece como "Código não reconhecido", E6).
+    Usado na matrícula e na edição do aluno (DF-72-01). [US-08][RBN-CAD-05.7][FR-015][FR-019]
+    """
+    if curso is None or curso.pk == turma.tur_cur_id:
+        return None
+    return mensagens.MT13_CURSO_DIVERGENTE.format(
+        curso_aluno=curso.cur_nome, curso_turma=turma.tur_cur.cur_nome
     )
 
 
@@ -872,7 +881,10 @@ def matricular_individual(professor, tur_id, matricula, nome, codigo_curso):
 def editar_aluno(professor, tur_id, alu_id, nome, codigo_curso):
     """Corrige Nome Completo e Curso do aluno da turma; a Matrícula não muda (RBN-CAD-05.3).
 
-    [US-08][RBN-CAD-05.3][FR-019][I-7]
+    Devolve os avisos da edição: o alerta de divergência de curso (MT-13), com a mesma regra da
+    matrícula (US-08 C, E7; DF-72-01). Código sem equivalência aparece como "Código não
+    reconhecido" na ficha e na lista (E6).
+    [US-08][RBN-CAD-05.3][RBN-CAD-05.7][FR-015][FR-019][I-7]
     """
     with transaction.atomic():
         turma = turma_para(professor, tur_id, ALTERAR, travar=True)
@@ -882,7 +894,8 @@ def editar_aluno(professor, tur_id, alu_id, nome, codigo_curso):
         aluno.alu.save(update_fields=["usu_nome"])
         aluno.alu_codigo_curso = codigo_curso
         aluno.save(update_fields=["alu_codigo_curso"])
-    return aluno
+    aviso = aviso_de_curso_divergente(curso_do_codigo(codigo_curso), turma)
+    return [aviso] if aviso else []
 
 
 # =============================================================================================

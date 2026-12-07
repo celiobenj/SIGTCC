@@ -383,6 +383,45 @@ class MatriculaTest(TesteTurmas):
             self.client.post(url, {"nome": "X", "curso": "EST08MCPD"}).status_code, 404
         )
 
+    def editar(self, aluno, curso):
+        url = reverse("cadastro:aluno_editar", args=[self.turma.pk, aluno.pk])
+        return self.client.post(url, {"nome": "Ana Maria Souza", "curso": curso}, follow=True)
+
+    def test_df7201_edicao_com_curso_de_outro_curso_mostra_a_divergencia(self):
+        """DF-72-01 (CT-72-08): na edição, Curso de outro curso do NUCOMP grava e mostra o alerta
+        de divergência (US-08 C, E7; MT-13), como na matrícula. [RBN-CAD-05.3][RBN-CAD-05.7]"""
+        aluno = matricular_aluno(self.turma)
+        resposta = self.editar(aluno, "EST31MSII")
+        self.assertContains(resposta, mensagens.MT14_ALUNO_ATUALIZADO)
+        self.assertContains(
+            resposta,
+            mensagens.MT13_CURSO_DIVERGENTE.format(
+                curso_aluno="Sistemas de Informação", curso_turma="Engenharia de Computação"
+            ),
+        )
+        aluno.refresh_from_db()
+        self.assertEqual(aluno.alu_codigo_curso, "EST31MSII")
+
+    def test_df7201_edicao_com_codigo_desconhecido_mostra_nao_reconhecido(self):
+        """DF-72-01 (CT-72-09): código sem equivalência grava, sem alerta de divergência, e o
+        curso aparece como "Código não reconhecido" na tela seguinte, como na matrícula
+        (US-08 C, E6). [RBN-CAD-05.3][RBN-CAD-05.7]"""
+        aluno = matricular_aluno(self.turma)
+        resposta = self.editar(aluno, "EST99XXXX")
+        self.assertContains(resposta, mensagens.MT14_ALUNO_ATUALIZADO)
+        self.assertContains(resposta, mensagens.CURSO_NAO_RECONHECIDO)
+        self.assertNotContains(resposta, "é diferente do curso da turma")
+        aluno.refresh_from_db()
+        self.assertEqual(aluno.alu_codigo_curso, "EST99XXXX")
+
+    def test_df7201_edicao_sem_divergencia_sem_alerta(self):
+        aluno = matricular_aluno(self.turma, codigo_curso="EST31MSII")
+        resposta = self.editar(aluno, "EST08MCPD")
+        self.assertContains(resposta, mensagens.MT14_ALUNO_ATUALIZADO)
+        self.assertNotContains(resposta, "é diferente do curso da turma")
+        aluno.refresh_from_db()
+        self.assertEqual(aluno.alu_codigo_curso, "EST08MCPD")
+
     def test_editar_aluno_valida_nome(self):
         aluno = matricular_aluno(self.turma)
         url = reverse("cadastro:aluno_editar", args=[self.turma.pk, aluno.pk])
