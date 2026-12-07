@@ -83,6 +83,31 @@
     });
   }
 
+  // DF-11-01: botão próprio de mostrar/ocultar a senha (widget CampoSenha), igual em todos os
+  // navegadores. Só apresentação: sem JavaScript o botão fica escondido e o campo, mascarado.
+  // [US-10][US-11][US-12][FR-024]
+  function ligarMostrarSenha() {
+    document.querySelectorAll("[data-mostrar-senha]").forEach(function (botao) {
+      var campo = document.getElementById(botao.getAttribute("aria-controls"));
+      if (!campo) return;
+      var icone = botao.querySelector(".ms");
+      botao.hidden = false;
+      botao.addEventListener("click", function () {
+        var mostrar = campo.type === "password";
+        campo.type = mostrar ? "text" : "password";
+        botao.setAttribute("aria-pressed", String(mostrar));
+        botao.setAttribute("aria-label", mostrar ? "Ocultar senha" : "Mostrar senha");
+        if (icone) icone.textContent = mostrar ? "visibility_off" : "visibility";
+      });
+      // Ao enviar, volta a mascarar (o navegador não guarda a senha como texto comum).
+      if (campo.form) {
+        campo.form.addEventListener("submit", function () {
+          campo.type = "password";
+        });
+      }
+    });
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     ativarIcones();
     ligarMenuLateral();
@@ -90,5 +115,6 @@
     ligarCursoCoordenado();
     ligarEnvioUnico();
     ligarEnvioAoMudar();
+    ligarMostrarSenha();
   });
 })();

@@ -43,6 +43,7 @@ Cronometrar o item a (SC-003: até 3 minutos, sem contar a entrega do e-mail).
 |---|---|---|
 | a | `/primeiro-acesso/` → "Aluno" → matrícula 2026000001 e um e-mail @uea.edu.br; abrir o link do terminal; criar a senha `Tcc@2026a` | "Enviamos um link de ativação para o seu e-mail"; a barra de endereço já não mostra o token; depois "Conta ativada" no login (US-10) |
 | b | Entrar com a matrícula 2026000001 e depois com o e-mail | painel do Aluno nos dois casos (US-11) |
+| b2 | No login, na ativação, em "Alterar senha" e em "Redefinir senha", usar o botão de olho ao lado de cada campo de senha, no Chrome e no Edge | o botão mostra e oculta a senha, com o ícone trocando; não aparece um segundo ícone do navegador (DF-11-01) |
 | c | Abrir `/entrar/?next=https://exemplo.com/` e entrar | vai para o painel, não para o site externo (achado B2) |
 | d | Errar a senha 3 vezes com a matrícula 2026000002 e tentar com o e-mail e a senha certa | bloqueio de 15 min com o tempo restante (M-01), também pelo e-mail (US-11, cenários 5 e 6) |
 | e | Entrar como `externo@ufam.edu.br` (validade vencida) | "Seu acesso expirou. Procure o Orientador, o Professor da Disciplina, a Secretaria ou o Coordenador de Curso" (Q4) |

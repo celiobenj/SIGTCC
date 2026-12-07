@@ -14,6 +14,7 @@ from sigtcc.apps.cadastro.choices import Titulacao
 from sigtcc.apps.cadastro.forms import _email_no_formato, email_institucional
 from sigtcc.apps.cadastro.forms_turmas import letra_latina, normalizar_texto
 from sigtcc.apps.cadastro.models import Cursos
+from sigtcc.apps.cadastro.widgets import CampoSenha  # DF-11-01 [FR-024]
 
 LIMITE_NOME = 150
 LIMITE_EMAIL = 100
@@ -143,14 +144,15 @@ def campo_instituicao():
 def campo_sua_senha():
     """Campo "Sua senha": senha de quem altera, exigida só com e-mail novo (research C7).
 
-    Nunca devolve o valor ao HTML (sem render_value).
-    [US-03][US-05][RBN-CAD-01.2][RBN-CAD-03.2][FR-008]
+    Nunca devolve o valor ao HTML (sem render_value). Com o mostrar/ocultar do CampoSenha
+    (DF-11-01), já que o ícone nativo do navegador fica desligado.
+    [US-03][US-05][RBN-CAD-01.2][RBN-CAD-03.2][FR-008][FR-024]
     """
     return forms.CharField(
         label=mensagens.SUA_SENHA,
         required=False,
         strip=False,
-        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        widget=CampoSenha(attrs={"autocomplete": "current-password"}),
     )
 
 
