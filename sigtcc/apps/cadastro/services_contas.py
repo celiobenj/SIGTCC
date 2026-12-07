@@ -632,6 +632,23 @@ def _contagem_de_orientandos(descricao):
     return Coalesce(Subquery(contagem), Value(0))
 
 
+def quantidade_de_orientandos(doc_id):
+    """Orientandos do docente em TCC 1 e TCC 2 (orientações 'Ativa'), a mesma conta da listagem de
+    docentes, para o alerta da tela Orientações (spec 006, Clarifications de 2026-12-07; Q-162).
+    [US-18][RBN-CAD-11.3][FR-017][spec 006 FR-054]
+    """
+    return (
+        Orientacoes.objects.filter(
+            ori_doc_id=doc_id,
+            ori_status=StatusOrientacao.ATIVA,
+            ori_tcc__tcc_tur__tur_descricao__in=(DescricaoTurma.TCC_1, DescricaoTurma.TCC_2),
+        )
+        .values("ori_tcc")
+        .distinct()
+        .count()
+    )
+
+
 def listar_docentes(usuario, cur_id):
     """Docentes do curso (ou de todos), com papéis, Curso Coordenado e orientandos em TCC 1 e
     TCC 2, numa consulta (C9). pode_gerir marca as linhas do curso do usuário (FR-019).

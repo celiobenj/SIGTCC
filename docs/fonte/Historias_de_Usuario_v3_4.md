@@ -4924,7 +4924,7 @@ Como Aluno, quero registrar coorientadores do NUCOMP ou externos e, até o agend
 
 a. O Aluno seleciona Externo ao NUCOMP.
 
-b. O sistema exibe os campos Nome Completo (obrigatório, apenas letras, acentos e espaços, até 150 caracteres), E-mail (opcional, formato nome@domínio, de qualquer domínio, até 100 caracteres) e Instituição de Origem (opcional, até 150 caracteres).
+b. O sistema exibe os campos Nome Completo (obrigatório, apenas letras, acentos e espaços, até 150 caracteres), E-mail (opcional, formato nome@domínio, de qualquer domínio, até 100 caracteres) e Instituição de Origem (opcional, até 150 caracteres). Cada campo mostra abaixo o contador "Caracteres restantes: N" e não aceita digitar nem colar além do limite (E4).
 
 c. O Aluno informa o Nome Completo e, se quiser, o E-mail e a Instituição de Origem e aciona o botão Salvar.
 
@@ -4952,7 +4952,7 @@ c. O vínculo anterior é registrado no histórico, e o Orientador e, quando o s
 
 **E3. Coorientador repetido (passo 4):** o docente já registrado não aparece na lista. No externo, se o E-mail já está registrado como coorientador do trabalho, o sistema não salva e exibe "Este e-mail já está registrado como coorientador". Retorna ao passo 4\.
 
-**E4. Coorientador externo com campo inválido (fluxo alternativo A):** Nome Completo em branco, com números ou com mais de 150 caracteres; E-mail fora do formato nome@domínio ou com mais de 100 caracteres; Instituição de Origem com mais de 150 caracteres. O sistema não salva e destaca o campo. Retorna ao fluxo alternativo A.
+**E4. Coorientador externo com campo inválido (fluxo alternativo A):** Nome Completo em branco, com números ou com mais de 150 caracteres; E-mail fora do formato nome@domínio ou com mais de 100 caracteres; Instituição de Origem com mais de 150 caracteres. O sistema não salva e destaca o campo. Ao chegar ao limite de um campo, o campo não aceita mais caracteres, o contador fica em vermelho e o sistema exibe, junto ao campo, "O nome deve conter apenas letras e até 150 caracteres", "Informe o e-mail com até 100 caracteres" ou "Informe a instituição com até 150 caracteres". Se o texto acima do limite chegar ao servidor, o sistema não salva e exibe a mesma mensagem. Retorna ao fluxo alternativo A.
 
 **E5. Substituição ou remoção bloqueada (passo 2):** com sessão de defesa Agendada, Reagendada ou Em Andamento, os botões Substituir e Remover aparecem desabilitados. O fluxo termina.
 
@@ -5094,6 +5094,16 @@ c. O vínculo anterior é registrado no histórico, e o Orientador e, quando o s
 **Quando** o Aluno abre a seção Orientação em Turmas arquivadas
 
 **Então** os coorientadores aparecem apenas para consulta, sem os botões Registrar coorientador, Substituir e Remover
+
+***Cenário 15: limite de caracteres do coorientador externo (E4)***
+
+**Dado que** o Aluno selecionou Externo ao NUCOMP
+
+**Quando** digita no Nome Completo até o limite de 150 caracteres
+
+**Então** o contador mostra "Caracteres restantes: 0" em vermelho, o campo não aceita mais caracteres e o sistema exibe junto ao campo "O nome deve conter apenas letras e até 150 caracteres"
+
+**E** o mesmo vale para o E-mail (100 caracteres, "Informe o e-mail com até 100 caracteres") e a Instituição de Origem (150 caracteres, "Informe a instituição com até 150 caracteres")
 
 **Tela no protótipo**
 
@@ -5382,7 +5392,7 @@ Como Aluno, Orientador ou Coorientador, quero registrar, consultar e editar as a
 
 4\. O Aluno seleciona a Data do Encontro no calendário (DD/MM/AAAA, sem data futura).
 
-5\. O Aluno informa a Pauta Discutida (obrigatória, até 2.000 caracteres) e as Metas Acordadas (obrigatórias, até 2.000 caracteres) e aciona o botão Salvar.
+5\. O Aluno informa a Pauta Discutida (obrigatória, até 2.000 caracteres) e as Metas Acordadas (obrigatórias, até 2.000 caracteres) e aciona o botão Salvar. Cada campo mostra abaixo o contador "Caracteres restantes: N" e não aceita digitar nem colar além do limite (E4).
 
 6\. O sistema valida Data do Encontro, Pauta Discutida e Metas Acordadas (E2 a E4) e grava a ata no histórico de atas do aluno.
 
@@ -5404,7 +5414,7 @@ c. O Orientador permanece na tela de orientandos. O fluxo termina.
 
 **C. Consulta das atas (passo 2):** o Aluno aciona o link Ver atas (ou o Orientador e o Coorientador acionam o link Atas na linha do aluno). O sistema exibe a lista da ata mais recente para a mais antiga, com Data do Encontro, Pauta Discutida, Metas Acordadas e comentários (com o autor, a data e a hora de cada comentário), e os botões Editar e Comentar, conforme o perfil. O fluxo termina.
 
-**D. Comentário (fluxo alternativo C):** na lista de atas, o Orientador ou o Coorientador aciona o botão Comentar na ata, informa o Comentário (até 1.000 caracteres) e aciona o botão Salvar. O comentário aparece abaixo da ata. O fluxo termina.
+**D. Comentário (fluxo alternativo C):** na lista de atas, o Orientador ou o Coorientador aciona o botão Comentar na ata, informa o Comentário (até 1.000 caracteres, com o contador "Caracteres restantes: N"; E4) e aciona o botão Salvar. O comentário aparece abaixo da ata. O fluxo termina.
 
 **E. Edição (fluxo alternativo C):** na lista de atas, o Aluno, o Orientador ou o Coorientador aciona o botão Editar na ata. O sistema abre a mesma janela do passo 3 com Data do Encontro, Pauta Discutida e Metas Acordadas atuais, e as regras são as mesmas. O fluxo prossegue a partir do passo 6\.
 
@@ -5420,7 +5430,7 @@ c. O Orientador permanece na tela de orientandos. O fluxo termina.
 
 **E3. Campo em branco (passo 6):** Data do Encontro, Pauta Discutida ou Metas Acordadas sem preenchimento. O sistema não salva e destaca o campo. Retorna ao passo 4\.
 
-**E4. Texto acima do limite (passo 6):** Pauta Discutida ou Metas Acordadas com mais de 2.000 caracteres, ou Comentário com mais de 1.000. O sistema não salva e informa o limite. Retorna ao passo 5\.
+**E4. Limite atingido (passo 5 e fluxos alternativos D e E):** ao chegar ao limite da Pauta Discutida ou das Metas Acordadas (2.000 caracteres) ou do Comentário (1.000), o campo não aceita mais caracteres, o contador fica em vermelho e o sistema exibe, junto ao campo, "Informe a pauta com até 2.000 caracteres", "Informe as metas com até 2.000 caracteres" ou "Informe o comentário com até 1.000 caracteres". Se o texto acima do limite chegar ao servidor, o sistema não salva e exibe a mesma mensagem. Retorna ao passo 5\.
 
 **E5. Aluno sem a opção de comentar (fluxo alternativo C):** na lista de atas, o Aluno visualiza o botão Editar, mas não o botão Comentar. O fluxo termina.
 
@@ -5543,13 +5553,15 @@ c. O Orientador permanece na tela de orientandos. O fluxo termina.
 
 **Então** o sistema não salva e destaca o campo Metas Acordadas
 
-***Cenário 12: texto acima do limite (E4)***
+***Cenário 12: limite atingido (E4)***
 
 **Dado que** o Orientador está comentando uma ata
 
-**Quando** informa um comentário com 1.001 caracteres e aciona o botão Salvar
+**Quando** digita o comentário até o limite de 1.000 caracteres
 
-**Então** o sistema não salva e informa o limite de 1.000 caracteres
+**Então** o contador mostra "Caracteres restantes: 0" em vermelho, o campo não aceita mais caracteres e o sistema exibe junto ao campo "Informe o comentário com até 1.000 caracteres"
+
+**E** o mesmo vale para a Pauta Discutida e as Metas Acordadas (2.000 caracteres), no registro e na edição da ata
 
 ***Cenário 13: Aluno sem a opção de comentar (E5)***
 

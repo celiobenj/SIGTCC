@@ -35,9 +35,35 @@ class CoorientadorForm(FormularioSigtcc):
         widget=forms.Select(attrs={"data-alterna": "tipo"}),
     )
     docente = forms.TypedChoiceField(label="Docente", coerce=int, required=False, empty_value=None)
-    nome = forms.CharField(label="Nome Completo", required=False, max_length=150)
-    email = forms.CharField(label="E-mail", required=False, max_length=100)
-    instituicao = forms.CharField(label="Instituição de Origem", required=False, max_length=150)
+    # Limites com contador e aviso no limite (static/js/contador.js; FR-055; Q-163): a mesma
+    # mensagem no navegador (data-limite-msg) e no servidor (max_length). DF-45-01 a 03.
+    nome = forms.CharField(
+        label="Nome Completo",
+        required=False,
+        max_length=150,
+        error_messages={"max_length": mensagens.NOME_INVALIDO},
+        widget=forms.TextInput(
+            attrs={"data-contador": "", "data-limite-msg": mensagens.NOME_INVALIDO}
+        ),
+    )
+    email = forms.CharField(
+        label="E-mail",
+        required=False,
+        max_length=100,
+        error_messages={"max_length": mensagens.MO29_EMAIL_LIMITE},
+        widget=forms.TextInput(
+            attrs={"data-contador": "", "data-limite-msg": mensagens.MO29_EMAIL_LIMITE}
+        ),
+    )
+    instituicao = forms.CharField(
+        label="Instituição de Origem",
+        required=False,
+        max_length=150,
+        error_messages={"max_length": mensagens.INSTITUICAO_INVALIDA},
+        widget=forms.TextInput(
+            attrs={"data-contador": "", "data-limite-msg": mensagens.INSTITUICAO_INVALIDA}
+        ),
+    )
 
     def __init__(self, *args, docentes=(), **kwargs):
         """`docentes`: pares (id, rótulo) já filtrados pelo service (D8). [FR-028]
@@ -55,7 +81,9 @@ class CoorientadorForm(FormularioSigtcc):
             if not dados.get("docente"):
                 self.add_error("docente", mensagens.M14_CAMPO_OBRIGATORIO)
             return dados
-        if not (dados.get("nome") or "").strip():
+        if "nome" in self.errors:
+            pass  # acima do limite: já tem a mensagem do campo, sem somar a M-14 (FR-055)
+        elif not (dados.get("nome") or "").strip():
             self.add_error("nome", mensagens.M14_CAMPO_OBRIGATORIO)
         else:
             try:
