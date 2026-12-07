@@ -49,8 +49,9 @@ def enviar_pedido_orientacao(request, tur_id):
     services_tcc.turma_do_aluno(tur_id, request.user)  # vínculo antes de tudo (404, sem IDOR)
     doc_id = id_valido(request.POST.get("docente") or "")  # [Q-153]
     if doc_id is None:
-        messages.error(request, mensagens.M14_CAMPO_OBRIGATORIO)
-        return _volta_secao(tur_id)
+        # DF-17-01 e DF-64-01: a M-14 vai junto ao campo (destaque de campo com erro), não no
+        # topo; "erro=docente" é só um sinal, o texto vem de mensagens.py no meu_tcc. [FR-001]
+        return redirect(f"{_volta_secao(tur_id).url}&erro=docente")
     try:
         pedido = services_orientacao.enviar_pedido(request.user, tur_id, doc_id)
     except TurmaArquivada:

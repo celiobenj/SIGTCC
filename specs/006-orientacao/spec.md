@@ -727,6 +727,9 @@ Pontos de contato acrescentados na revisão (Clarifications Q16, que substitui a
 
 ### Edge Cases
 
+- **"Enviar pedido" sem escolher o orientador** (Indicar ou Trocar de orientador): nada é gravado
+  e a M-14 aparece junto à lista, com o destaque de campo com erro das outras telas (spec 003,
+  FR-024), não no topo da página (DF-17-01 e DF-64-01, 2026-12-07; FR-001).
 - **Orientador automático e troca**: em turma de TCC 2 de Engenharia de Computação ou de
   Licenciatura em Computação, o aluno não indica nem troca orientador; a troca é a transferência de
   turma da spec 004 (US-17 F; RBN-CAD-10.6). Esses orientandos aparecem na tela de orientandos do
