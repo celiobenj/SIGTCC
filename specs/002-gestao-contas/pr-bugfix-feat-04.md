@@ -1,4 +1,4 @@
-# [Feat-04] Testes de regressão dos defeitos DF-54-01 e DF-06-01 (US-03, US-06)
+# [Feat-04] Corrigir defeitos da execução de testes (DF-54-01, DF-06-01)
 
 **Origem:** `bugfix/feat-04-correcoes-testes` -> **Destino:** `develop` (merge `--no-ff`, PGCS 6.4)
 
@@ -52,7 +52,8 @@ Essa regra está em `services_contas._validade_pelas_bancas`. O `cancelar()` de
 | `d7b3b64` | test(feat-04): cobrir a troca de e-mail da secretaria pelo gestor |
 | `f3c9520` | test(feat-04): cobrir a validade dos membros no cancelamento |
 | `f9703e6` | docs(feat-04): preparar o pr e o changelog da correcao dos testes |
-| (este) | docs(feat-04): ajustar o titulo e a evidencia do pr |
+| `cae545e` | docs(feat-04): ajustar o titulo e a evidencia do pr |
+| (este) | docs(feat-04): fechar o pr da correcao dos testes |
 
 ### 2. Rastreabilidade com o Projeto
 
@@ -85,17 +86,18 @@ Essa regra está em `services_contas._validade_pelas_bancas`. O `cancelar()` de
 
 ### 4. Evidência da Validação Manual (Critérios de Aceite das USs)
 
-- [x] DF-54-01: CT-54-10 reexecutado com os dados do `popular_demo` (banco separado), OK: "Senha
-  incorreta" e o e-mail não muda. Pendente: refazer na tela, digitando a senha sem deixar o navegador
-  preencher (etapa 2A.4; Q-158).
-- [x] DF-06-01: CT-06-17 reexecutado pelo teste automatizado, OK: as validades seguem a US-06,
-  fluxos C e F. O CT-06-17 deve ser revisto com essa regra (Q-159).
+- [x] DF-54-01: CT-54-10 reexecutado, OK
+  (com os dados do `popular_demo`, em banco separado: "Senha incorreta" e o e-mail não muda; refazer
+  na tela sem o preenchimento automático do navegador, Q-158)
+- [x] DF-06-01: CT-06-17 reexecutado, OK
+  (pelo teste automatizado: as validades seguem a US-06, fluxos C e F; revisar o CT-06-17 com
+  essa regra, Q-159)
 
 **Planilha de defeitos:** DF-54-01 "Não reproduzido"; DF-06-01 "Não é defeito".
 
 ### 5. Revisão por Pares (Peer Review)
 
-* **Revisor Designado:** Leandra Matos
+* **Revisor Designado:** Célio Benjamim
 * **Parecer do Revisor:**
 
 [ ] Aprovado integralmente para merge
