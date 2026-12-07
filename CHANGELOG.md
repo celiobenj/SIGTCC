@@ -19,6 +19,34 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 - DF-11-01 (CT-11-01): botão próprio de mostrar/ocultar a senha, igual em todos os navegadores, no
   login, na ativação, no Alterar senha, no Redefinir senha e no "Sua senha" da Gestão de Contas; o
   ícone nativo do navegador fica desligado.
+- DF-23-01 (CT-23-05): o "Alterar banca" ganha o atalho "O Membro Externo não está na lista?
+  Cadastrar", como o agendamento; na volta, o membro recém-cadastrado fica no campo em foco e os
+  demais campos, inclusive a Justificativa, ficam preenchidos.
+- DF-21-01 (CT-21-21): com a turma arquivada enquanto o formulário Agendar está aberto, o envio
+  mostra "Esta turma está arquivada e só pode ser consultada." (MT25), sem gravar, em vez de
+  "Nenhum TCC disponível para agendamento".
+- DF-21-02 (CT-21-27): o botão "Agendar defesa" da tela Defesas aparece só para quem agenda no
+  curso (Orientador em Eng. Comp.; Professor da Disciplina em SI e LIC), não para Orientadores de
+  SI e LIC.
+- DF-40-01 (CT-40-03): na tela Defesas, os atalhos Esta Semana, Este Mês e Próximos 30 Dias
+  preenchem Data Inicial e Data Final, como nos Relatórios; o Período Letivo continua sem datas.
+- DF-18-01 e DF-18-02 (CT-18-03 e CT-18-04): o docente com 5 ou mais orientandos não tinha alerta
+  ao aceitar um pedido. A tela Orientações passa a mostrar o alerta na seção "Pedidos de
+  orientação" e, ao passar de 5, um aviso depois da MO-15, sem bloquear o aceite (MO-28; Q-162).
+- DF-62-02: o comentário longo sem espaços ultrapassava a largura do card da ata. O texto agora
+  quebra dentro do card e mantém os parágrafos; Pauta e Metas recebem a mesma quebra.
+- DF-17-01 (CT-17-04): "Enviar pedido" de orientação sem orientador mostrava a M-14 só no topo da
+  página. Agora a lista fica destacada, com a M-14 junto a ela.
+- DF-64-01 (CT-64-03): a mesma correção no pedido de troca de orientador.
+- DF-45-04 (CT-45-22): a MO-25 (coorientador externo reaproveitado) ficava fora da tela porque a
+  página rolava até a seção Orientação. As mensagens passam a aparecer no início da seção aberta.
+- DF-45-01, DF-45-02 e DF-45-03 (CT-45-12, 15 e 20): Nome, E-mail e Instituição do coorientador
+  externo ganham o contador de caracteres e, no limite, o contador vermelho e a mensagem do campo
+  (MO-29 no E-mail; Q-163). Acima de 150 caracteres, o Nome não soma mais a M-14.
+- DF-19-01 e DF-19-02 (CT-19-11 e 14): Pauta e Metas do registro da ata mostram, no limite, o
+  contador vermelho e a MO-19 junto ao campo.
+- DF-61-01 e DF-61-02 (CT-61-08 e 11): o mesmo na edição da ata.
+- DF-62-01 (CT-62-05): o mesmo no comentário da ata (1.000 caracteres).
 
 ## [v0.3.1] - 11/11/2026 - Hotfix: migração dos descritores no Render
 

@@ -34,12 +34,14 @@
   {% if o.mostra_lista %}
   <form method="post" action="{% url 'cadastro:enviar_pedido_orientacao' turma.pk %}" class="flex flex-wrap" novalidate>
     {% csrf_token %}
-    <div class="campo" style="flex:1;min-width:240px">
+    {# Campo com erro igual ao includes/campo.html (.com-erro e .msg-erro): M-14 do "Enviar pedido" sem docente (DF-17-01, DF-64-01). [US-17][FR-001] #}
+    <div class="campo{% if erro_docente %} com-erro{% endif %}" style="flex:1;min-width:240px">
       <label for="id_docente">{{ o.rotulo_lista }}</label>
-      <select id="id_docente" name="docente"{% if not o.lista_habilitada %} disabled{% endif %} required>
+      <select id="id_docente" name="docente"{% if not o.lista_habilitada %} disabled{% endif %} required{% if erro_docente %} aria-invalid="true" aria-describedby="erro-docente"{% endif %}>
         <option value="">Selecione um docente…</option>
         {% for valor, rotulo in o.docentes %}<option value="{{ valor }}">{{ rotulo }}</option>{% endfor %}
       </select>
+      {% if erro_docente %}<div class="msg-erro" id="erro-docente" role="alert">{{ erro_docente }}</div>{% endif %}
     </div>
     {% if o.lista_habilitada %}
     <button type="submit" name="acao" value="enviar" class="btn pri"><span class="ms">send</span>Enviar pedido</button>

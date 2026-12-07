@@ -21,6 +21,7 @@
   {% for erro in form.non_field_errors %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endfor %}
   <div class="blocos">
     {% include "defesa/_filtro_periodo.html" %}
+    {{ form.atalho_anterior }}{# DF-40-01: troca de atalho descarta as datas do anterior. [US-40][FR-025] #}
     {% include "includes/campo.html" with campo=form.status %}
     {% if mostra_curso %}
     <div class="campo">

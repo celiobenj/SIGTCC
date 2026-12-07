@@ -55,6 +55,7 @@ pendente e o de Lic. Comp., cuja sessão foi cancelada. Sessões existentes: uma
 | # | Ação | Resultado esperado |
 |---|---|---|
 | a | Como Adriana, "Defesas" → "Agendar defesa" | lista TCC só com o orientando Apto; o orientando não Apto não aparece; nota de 15/20 minutos (US-21) |
+| a2 | Abrir "Defesas" como Eduardo, Gilberto, Roberto e Tânia | Eduardo e Gilberto veem "Agendar defesa"; Roberto (Orientador de Sist. Inf.) e Tânia (docente de Lic. Comp., sem turma) não veem (DF-21-02) |
 | b | Preencher Data futura, Horário 14:00, Formato Presencial, Local "Laboratório LSI"; trocar o Formato para Remota e voltar | o campo do outro formato some e é limpo; dica da reserva de 1 hora (US-21 cenários 3 e 5) |
 | c | Na seção Banca: Orientador (Presidente) já preenchido e bloqueado; escolher Henrique como 1º Avaliador e conferir as listas do 2º Avaliador e do Suplente | o Presidente e o coorientador não aparecem; o já escolhido some das listas seguintes (US-23 cenários 2 e 3) |
 | d | Acionar "O Membro Externo não está na lista? Cadastrar" com o foco no Suplente, cadastrar e salvar | volta ao formulário com os campos preenchidos e o novo Membro Externo no Suplente (US-23 cenário 5) |
@@ -62,11 +63,14 @@ pendente e o de Lic. Comp., cuja sessão foi cancelada. Sessões existentes: uma
 | f | Trocar o horário para 16:00 e Agendar | "Defesa agendada com sucesso"; aluno e banca notificados, com o link do Documento para Defesa (US-24) |
 | g | Como Renata, agendar o TCC com troca pendente | sessão Agendada; o pedido de troca é cancelado e o aluno e o docente indicado são avisados (US-24 fluxo A) |
 | h | Como Eduardo, abrir a aba Defesas da turma SI-TCC1 e agendar um dos TCCs; como Roberto, abrir `/defesas/agendar/?tcc=<id>` de um TCC de SI | Eduardo agenda; Roberto vê "Este TCC não pode ser agendado por você" (US-21 E7) |
+| h2 | Com o formulário Agendar aberto, arquivar a turma do TCC (em outra aba) e Agendar | "Esta turma está arquivada e só pode ser consultada."; nada gravado (DF-21-01) |
 | i | Como Renata, abrir a sessão Agendada (de Thaís) → "Alterar banca", trocar o 2º Avaliador, informar Justificativa | troca gravada; avisos a quem entra, a quem sai e ao aluno (US-23 C) |
+| i2 | No "Alterar banca", informar a Justificativa, acionar "O Membro Externo não está na lista? Cadastrar" com o foco no Suplente, cadastrar e salvar | volta ao "Alterar banca" com os avaliadores e a Justificativa mantidos e o novo Membro Externo no Suplente (DF-23-01) |
 | j | Como Simone, abrir a sessão Em Andamento → "Acionar suplente", escolher o 2º Avaliador e informar Justificativa | Sandra assume como titular; evento no histórico (US-23 D) |
 | k | Como a Secretaria de Eng. Comp., abrir a sessão Reagendada → "Reagendar" para outra data, e depois "Cancelar sessão" de outra | status Reagendada/Cancelada; TCC continua Apto; avisos (US-24 B e C) |
 | l | Abrir "Histórico" de uma sessão | linha do tempo com responsável, horários anterior e novo e justificativa; "Sistema" no início automático (US-40) |
 | m | Como Coordenador e Secretaria, trocar o filtro de Curso e os atalhos de período e de Status | a lista recarrega com os filtros combinados; datas invertidas e 31/02 mostram as mensagens da US-40 |
+| m2 | Na tela Defesas, escolher Esta Semana, Este Mês e Próximos 30 Dias, filtrando a cada troca, e voltar a Período Letivo | cada atalho preenche Data Inicial e Data Final com o intervalo; o Período Letivo deixa as datas vazias (DF-40-01) |
 | n | Como Fernando (Professor de Eng. Comp.) ou um Coordenador, abrir uma sessão pelo endereço direto | "Você não tem permissão para visualizar esta defesa" (US-40 E5) |
 
 ## 3. Início automático
