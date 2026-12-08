@@ -4,6 +4,14 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 
 ## [Não lançado]
 
+## [v1.0.0] - 07/12/2026 - Marco TP4
+
+Baseline 4: versão final do SIGTCC. Sobre a v0.3.1, traz as correções dos 27 defeitos da execução
+dos casos de teste de sistema das 10 features (PRs #33 a #37): 25 corrigidos, com teste de
+regressão (o DF-62-02, só de CSS, sem teste automático), e 2 concluídos sem mudança de código
+(DF-54-01 não reproduzido, Q-158; DF-06-01 não é defeito, Q-159). Os testes da Defesa passam a
+usar datas relativas para as sessões Agendadas e Reagendadas. Suíte com 1944 testes automatizados.
+
 ### Corrigido
 
 - DF-54-01 (CT-54-10): alteração do E-mail Institucional da Secretaria pelo Coordenador com "Sua
@@ -65,6 +73,15 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
   contador vermelho e a MO-19 junto ao campo.
 - DF-61-01 e DF-61-02 (CT-61-08 e 11): o mesmo na edição da ata.
 - DF-62-01 (CT-62-05): o mesmo no comentário da ata (1.000 caracteres).
+
+### Pendências
+
+- Confirmação da PO nas questões abertas da execução dos testes: Q-158 (refazer o CT-54-10 na
+  tela), Q-159 (DF-06-01 como não defeito), Q-161 (Curso da matrícula só pela tabela de
+  equivalência, no lugar do E6 da US-08), Q-162 (alerta de orientandos também na tela
+  Orientações) e Q-163 (contador e aviso de limite nos campos de texto).
+- Atualização das US no Drive: US-41 com o Status da Conta (Q-160), US-08 (Q-161), US-19 e US-45
+  (Q-163) e US-09 com a regra da Q-120 (Q-164), além das linhas pendentes da planilha da Parte C.
 
 ## [v0.3.1] - 11/11/2026 - Hotfix: migração dos descritores no Render
 
