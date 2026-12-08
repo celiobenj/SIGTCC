@@ -13,6 +13,24 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 - DF-06-01 (CT-06-17): validade dos Membros Externos depois do cancelamento da sessão. Verificado:
   as validades diferentes seguem a US-06 (fluxos C e F), sem mudança de código. Teste de
   regressão acrescentado pelo cancelamento da Defesa.
+- DF-73-01 (CT-73-11): a ficha do aluno e o bloco da aba Alunos mostravam "Transferir" para o TCC
+  com sessão de defesa Agendada, Reagendada ou Em Andamento, que o sistema já recusava com "Não é
+  possível transferir: há sessão de defesa ativa." (MT-18). Com sessão ativa, o botão não aparece.
+- DF-74-01 (CT-74-11): o mesmo para "Encerrar participação", que o sistema já recusava com a
+  MT-30. Com sessão de defesa ativa, a ficha e a aba Alunos não oferecem o botão.
+- DF-72-01 (CT-72-08 e CT-72-09): a edição do aluno gravava um Curso divergente do curso da turma
+  sem o alerta da matrícula. Agora mostra o mesmo alerta (MT-13), e o código sem equivalência
+  continua como "Código não reconhecido".
+- DF-08-01 (CT-08-01): o campo Curso da matrícula, de texto livre com até 20 caracteres, não
+  aceitava o nome do curso. Na matrícula individual e na edição, o Curso passa a ser escolhido numa
+  lista com os códigos da tabela de equivalência, cada um com o nome do curso; código fora dela é
+  recusado com "Código não reconhecido", também em cada linha da importação (Q-161, aberta para a PO). A aba Alunos mostra o Status da Conta do
+  aluno quando não está Ativa, e a tela do aluno mostra sempre o Status da Conta (Q-160).
+- DF-39-01 (CT-39-06): a Secretaria não tinha o filtro de Curso nas telas Turmas e Turmas
+  arquivadas. As duas ganham o filtro da US-39, com o Curso Vinculado como valor inicial e a opção
+  Todos; turmas de outro curso aparecem na lista sem link. Em Relatórios, o filtro já existia em
+  todos os relatórios da Secretaria, com o Curso Vinculado (conferido nas Secretarias de EC, SI e
+  LC; sem mudança de código).
 - DF-12-01 (CT-12-10): em Alterar senha e Redefinir senha, com Nova Senha inválida, a regra "A
   senha deve ter de 8 a 64 caracteres, com ao menos 1 letra e 1 número" aparece uma vez só, como
   erro; a dica de um campo some só quando repete o erro dele.

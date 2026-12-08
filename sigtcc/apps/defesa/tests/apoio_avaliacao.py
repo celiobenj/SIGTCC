@@ -29,11 +29,14 @@ from sigtcc.apps.defesa.models import Avaliacoes, BancaDefesa, Criterios
 from sigtcc.apps.defesa.tests.apoio_defesa import (
     agendar_sessao_de,
     avancar_para,
+    data_futura,
     docente,
     tcc_apto,
 )
 
 KB = 1024
+# Status que o início automático das sessões vencidas muda (Agendada e Reagendada).
+STATUS_AINDA_NAO_INICIADOS = (StatusSessao.AGENDADA, StatusSessao.REAGENDADA)
 MB = 1024 * KB
 
 
@@ -117,7 +120,10 @@ def sessao_com_banca(
     if sup is not None:
         banca["suplente"] = sup
     autor = orientador if curso_nome == EC else professor
-    sessao = avancar_para(agendar_sessao_de(tcc, autor, banca), status)
+    # Agendada ou Reagendada fica no futuro, senão as telas a iniciam; as demais mantêm a data
+    # padrão, que os testes de documentos e de ouvintes conferem.
+    dados = {"data": data_futura()} if status in STATUS_AINDA_NAO_INICIADOS else {}
+    sessao = avancar_para(agendar_sessao_de(tcc, autor, banca, **dados), status)
     sessao.refresh_from_db()
     # Conta do aluno ativa, para entrar no sistema nos testes de sigilo.
     aluno = tcc.tcc_alu.alu

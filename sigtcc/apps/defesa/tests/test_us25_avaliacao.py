@@ -23,7 +23,12 @@ from sigtcc.apps.defesa.tests.apoio_avaliacao import (
     png,
     sessao_com_banca,
 )
-from sigtcc.apps.defesa.tests.apoio_defesa import agendar_sessao_de, avancar_para, docente
+from sigtcc.apps.defesa.tests.apoio_defesa import (
+    agendar_sessao_de,
+    avancar_para,
+    data_futura,
+    docente,
+)
 
 ACESSO_RESTRITO = "Acesso restrito aos membros avaliadores da banca"
 FAIXA = (
@@ -117,6 +122,8 @@ class TesteFormularioAvaliacao(TesteAvaliacao):
 
     def test_salvar_reagendada_nao_apaga_notas_orais(self):
         lancar(self.sessao, self.membro, D("7.0"))
+        # Reagendada no futuro, senão a tela a inicia de novo (data padrão vencida).
+        Defesas.objects.filter(pk=self.sessao.pk).update(def_data=data_futura())
         services_defesa.transicionar_status(self.sessao, StatusSessao.REAGENDADA, None, "Teste")
         notas = [D("8.0")] * 6 + [None] * 3
         self.postar(formulario(notas))

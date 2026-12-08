@@ -15,6 +15,7 @@ from sigtcc.apps.defesa.templatetags.defesa_tags import cor_status_sessao
 from sigtcc.apps.defesa.tests.apoio_defesa import (
     agendar_sessao_de,
     avancar_para,
+    data_futura,
     docente,
     tcc_apto,
 )
@@ -59,7 +60,9 @@ class TelasDaDefesaTest(TesteTurmas):
         tcc, _professor, _orientador = tcc_apto()
         avaliador = docente()
         sessao = agendar_sessao_de(
-            tcc, banca={"primeiro_avaliador": avaliador, "segundo_avaliador": docente()}
+            tcc,
+            banca={"primeiro_avaliador": avaliador, "segundo_avaliador": docente()},
+            data=data_futura(),
         )
         self.client.force_login(avaliador)
         resposta = self.client.get(reverse("defesa:minhas_bancas"))

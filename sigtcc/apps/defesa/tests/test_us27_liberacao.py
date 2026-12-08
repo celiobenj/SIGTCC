@@ -236,13 +236,15 @@ class TesteLiberacaoTcc2(BaseLiberacao):
     def test_cenario_4_15_reagendamento_devolve_a_rascunho(self):
         self.enviar_todos(D("8.0"), D("8.0"), D("8.0"))
         services_avaliacoes.registrar_parecer(self.orientador, self.sessao.pk, Parecer.APROVADO)
-        from datetime import date, time
+        from datetime import time
+
+        from sigtcc.apps.defesa.tests.apoio_defesa import data_futura
 
         services_defesa.reagendar(
             self.orientador,
             self.sessao.pk,
             {
-                "data": date(2026, 12, 10),
+                "data": data_futura(21),
                 "h_inicio": time(9, 0),
                 "formato": "Presencial",
                 "local": "Sala 3",
