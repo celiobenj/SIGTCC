@@ -26,6 +26,8 @@ from sigtcc.apps.defesa.tests.apoio_avaliacao import (
 from sigtcc.apps.defesa.tests.apoio_defesa import (
     agendar_sessao_de,
     avancar_para,
+    data_futura,
+    dia,
     docente,
     tcc_apto,
 )
@@ -49,7 +51,10 @@ class TesteMinhasBancas(TesteAvaliacao):
         ):
             tcc, _professor, orientador = tcc_apto()
             sessao = agendar_sessao_de(
-                tcc, orientador, {"primeiro_avaliador": self.membro, "segundo_avaliador": docente()}
+                tcc,
+                orientador,
+                {"primeiro_avaliador": self.membro, "segundo_avaliador": docente()},
+                data=data_futura(),
             )
             self.sessoes[status] = avancar_para(sessao, status)
 
@@ -67,7 +72,7 @@ class TesteMinhasBancas(TesteAvaliacao):
         )
         self.assertNotIn(self.sessoes[StatusSessao.CANCELADA], vistas)
         self.assertContains(resposta, "1º Avaliador")
-        self.assertContains(resposta, "20/11/2026")
+        self.assertContains(resposta, dia(data_futura()))
         self.assertContains(resposta, "14:00")
         self.assertNotContains(resposta, "Cancelada")
 
@@ -209,6 +214,9 @@ class TesteMinhasBancas(TesteAvaliacao):
         for _ in range(3):
             tcc, _professor, orientador = tcc_apto()
             agendar_sessao_de(
-                tcc, orientador, {"primeiro_avaliador": self.membro, "segundo_avaliador": docente()}
+                tcc,
+                orientador,
+                {"primeiro_avaliador": self.membro, "segundo_avaliador": docente()},
+                data=data_futura(),
             )
         self.assertEqual(consultas(), antes)

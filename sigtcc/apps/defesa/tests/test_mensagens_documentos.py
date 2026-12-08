@@ -19,6 +19,7 @@ from django.urls import reverse
 from sigtcc.apps.defesa import mensagens
 from sigtcc.apps.defesa.choices import StatusSessao
 from sigtcc.apps.defesa.tests.apoio_avaliacao import TesteAvaliacao, sessao_com_banca
+from sigtcc.apps.defesa.tests.apoio_defesa import janela_das_sessoes
 from sigtcc.apps.defesa.tests.apoio_documentos import sessao_liberada
 from sigtcc.apps.defesa.tests.test_mensagens_defesa import _historias
 
@@ -119,9 +120,7 @@ class NenhumPdfEmDiscoTest(TesteAvaliacao):
             with self.subTest(documento=nome):
                 resposta = self.client.get(reverse(f"defesa:{nome}", args=[sessao.pk]))
                 self.assertEqual(resposta["Content-Type"], "application/pdf")
-        resposta = self.client.get(
-            reverse("defesa:agenda"), {"data_inicial": "01/11/2026", "data_final": "30/11/2026"}
-        )
+        resposta = self.client.get(reverse("defesa:agenda"), janela_das_sessoes())
         self.assertEqual(resposta["Content-Type"], "application/pdf")
         self.assertEqual(self.pdfs(), antes)
         self.assertIsNone(sessao.def_ata_final_path)

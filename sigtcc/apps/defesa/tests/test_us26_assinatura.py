@@ -16,7 +16,7 @@ from django.urls import reverse
 from sigtcc.apps.cadastro import services
 from sigtcc.apps.defesa import services_avaliacoes
 from sigtcc.apps.defesa.choices import StatusSessao
-from sigtcc.apps.defesa.models import BancaDefesa
+from sigtcc.apps.defesa.models import BancaDefesa, Defesas
 from sigtcc.apps.defesa.tests.apoio_avaliacao import (
     TesteAvaliacao,
     assinatura_no_perfil,
@@ -29,6 +29,7 @@ from sigtcc.apps.defesa.tests.apoio_avaliacao import (
     png_gigante,
     sessao_com_banca,
 )
+from sigtcc.apps.defesa.tests.apoio_defesa import data_futura
 
 OBRIGATORIA = "A assinatura do membro da banca é obrigatória para finalizar a avaliação"
 TAMANHO = "O arquivo de assinatura deve ter tamanho máximo de 2 MB"
@@ -107,6 +108,8 @@ class TesteAssinatura(TesteAvaliacao):
         from sigtcc.apps.defesa.choices import PapelBanca
 
         externo = criar_membro_externo()
+        # Sessão no futuro: a validade do Membro Externo é a data da defesa + 7 dias (US-06).
+        Defesas.objects.filter(pk=self.sessao.pk).update(def_data=data_futura())
         BancaDefesa.objects.filter(ban_def=self.sessao, ban_usu=self.cenario["suplente"]).update(
             ban_usu=externo
         )

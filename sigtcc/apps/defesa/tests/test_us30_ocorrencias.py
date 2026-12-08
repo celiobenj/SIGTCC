@@ -4,7 +4,7 @@ quebras de linha CRLF, a corrida da turma arquivada e o Edge Case "Ocorrências 
 [US-30][RBN-DEF-08.5] (spec 009, tasks T041)
 """
 
-from datetime import date, time
+from datetime import time
 from unittest import mock
 
 from django.urls import reverse
@@ -19,7 +19,7 @@ from sigtcc.apps.defesa import services_defesa
 from sigtcc.apps.defesa.choices import FormatoSessao, StatusSessao
 from sigtcc.apps.defesa.models import Defesas, HistoricoDefesas
 from sigtcc.apps.defesa.tests.apoio_avaliacao import TesteAvaliacao, sessao_com_banca
-from sigtcc.apps.defesa.tests.apoio_defesa import avancar_para, docente
+from sigtcc.apps.defesa.tests.apoio_defesa import avancar_para, data_futura, docente
 from sigtcc.apps.defesa.tests.apoio_documentos import ouvinte, presenca, sessao_liberada
 
 SALVAS = "Ocorrências salvas com sucesso"
@@ -196,7 +196,7 @@ class TesteLeituraEPermissoes(BaseOcorrencias):
             orientador,
             sessao.pk,
             {
-                "data": date(2026, 11, 27),
+                "data": data_futura(21),
                 "h_inicio": time(10, 0),
                 "formato": FormatoSessao.PRESENCIAL,
                 "local": "Laboratório LSI",

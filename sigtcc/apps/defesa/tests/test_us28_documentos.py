@@ -33,7 +33,13 @@ from sigtcc.apps.defesa.tests.apoio_avaliacao import (
     lancar,
     sessao_com_banca,
 )
-from sigtcc.apps.defesa.tests.apoio_defesa import agendar_sessao_de, avancar_para, docente
+from sigtcc.apps.defesa.tests.apoio_defesa import (
+    agendar_sessao_de,
+    avancar_para,
+    data_futura,
+    dia,
+    docente,
+)
 from sigtcc.apps.defesa.tests.apoio_documentos import (
     copia_de_assinatura,
     liberar,
@@ -705,7 +711,7 @@ class TesteDuasSessoesNoMeuTcc(BaseDocumentos):
         tcc.refresh_from_db()
         banca = {"primeiro_avaliador": docente(), "segundo_avaliador": docente()}
         segunda = agendar_sessao_de(
-            tcc, orientador, banca, data=date(2026, 12, 10), h_inicio=time(9, 0)
+            tcc, orientador, banca, data=data_futura(21), h_inicio=time(9, 0)
         )
         avancar_para(segunda, StatusSessao.EM_ANDAMENTO)
         for membro in (orientador, banca["primeiro_avaliador"], banca["segundo_avaliador"]):
@@ -720,9 +726,11 @@ class TesteDuasSessoesNoMeuTcc(BaseDocumentos):
             ).liberado
         )
         pagina = self.meu_tcc(cenario).content.decode()
-        self.assertIn("Defesa de 10/12/2026", pagina)
+        self.assertIn(f"Defesa de {dia(data_futura(21))}", pagina)
         self.assertIn("Defesa de 20/11/2026", pagina)
-        self.assertLess(pagina.index("Defesa de 10/12/2026"), pagina.index("Defesa de 20/11/2026"))
+        self.assertLess(
+            pagina.index(f"Defesa de {dia(data_futura(21))}"), pagina.index("Defesa de 20/11/2026")
+        )
         # O Aluno não recebe o botão da Ata em nenhuma das sessões.
         self.assertNotIn(self.url("ata_final", primeira, "meu_tcc"), pagina)
         self.assertNotIn(self.url("folha_aprovacao", primeira, "meu_tcc"), pagina)
