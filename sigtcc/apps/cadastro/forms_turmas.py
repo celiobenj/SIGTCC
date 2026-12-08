@@ -14,7 +14,7 @@ from django.core.exceptions import ValidationError
 from sigtcc.apps.cadastro import mensagens
 from sigtcc.apps.cadastro.choices import DescricaoTurma, DiaSemana, StatusTCC
 from sigtcc.apps.cadastro.mensagens import M14_CAMPO_OBRIGATORIO
-from sigtcc.apps.cadastro.models import Cursos, Turmas
+from sigtcc.apps.cadastro.models import Cursos, EquivalenciaCursos, Turmas
 
 LIMITE_JUSTIFICATIVA = 500
 _ESPACOS = re.compile(r"\s+")
@@ -207,11 +207,29 @@ def validar_nome(valor):
 
 
 def validar_curso(valor):
-    """Código de curso da UEA: letras maiúsculas e números, até 20 (MT-12). [RBN-CAD-05.1][Q3]"""
+    """Código de curso da UEA: letras maiúsculas e números, até 20 (MT-12), e presente na tabela
+    de equivalência; código desconhecido é recusado com "Código não reconhecido" na matrícula
+    individual, na edição e em cada linha da importação (DF-08-01, Q-161: substitui o E6 da
+    US-08, que matriculava com o código desconhecido). [RBN-CAD-05.1][RBN-CAD-05.7][Q3][Q-161]
+    """
     texto = normalizar_texto(valor)
     if not CODIGO_CURSO.fullmatch(texto):
         raise ValidationError(mensagens.MT12_CURSO)
+    if not EquivalenciaCursos.objects.filter(eqc_codigo_uea=texto).exists():
+        raise ValidationError(mensagens.CURSO_NAO_RECONHECIDO)
     return texto
+
+
+def opcoes_de_curso():
+    """Opções do campo Curso: os códigos da equivalência com o nome do curso do NUCOMP, como
+    "EST08MCPD — Engenharia de Computação" (DF-08-01, Q-161). [US-08][RBN-CAD-05.7][Q-161]
+    """
+    equivalencias = EquivalenciaCursos.objects.select_related("eqc_cur").order_by(
+        "eqc_cur__cur_nome", "eqc_codigo_uea"
+    )
+    return [("", "Selecione o curso")] + [
+        (e.eqc_codigo_uea, f"{e.eqc_codigo_uea} — {e.eqc_cur.cur_nome}") for e in equivalencias
+    ]
 
 
 def validar_dados_do_aluno(matricula, nome, curso):
@@ -242,11 +260,15 @@ class _CamposDoAluno(FormularioSigtcc):
     nome = forms.CharField(
         label="Nome Completo", widget=forms.TextInput(attrs={"maxlength": LIMITE_NOME})
     )
-    curso = forms.CharField(
-        label="Curso",
-        help_text="Código de curso da UEA (ex.: EST08MCPD)",
-        widget=forms.TextInput(attrs={"maxlength": 20, "list": "codigos-curso"}),
-    )
+    # DF-08-01 (CT-08-01), parte 2: lista com os códigos da tabela de equivalência, no lugar do
+    # texto livre (Q-161). As opções são lidas a cada formulário, em __init__.
+    curso = forms.ChoiceField(label="Curso")
+
+    def __init__(self, *args, **kwargs):
+        """Monta as opções do Curso pela tabela de equivalência. [RBN-CAD-05.7][Q-161]"""
+        super().__init__(*args, **kwargs)
+        self.fields["curso"].choices = opcoes_de_curso()
+        self.fields["curso"].error_messages["invalid_choice"] = mensagens.CURSO_NAO_RECONHECIDO
 
     def clean_nome(self):
         """Regra do Nome Completo (MT-11). [RBN-CAD-05.1]"""

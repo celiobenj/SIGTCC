@@ -39,14 +39,21 @@ from sigtcc.apps.defesa.forms_defesa import (
 from sigtcc.apps.defesa.models import Defesas
 from sigtcc.apps.defesa.templatetags.defesa_tags import lugar
 
-# Perfis que veem o botão "Agendar defesa" (quem pode agendar em algum curso, RBN-DEF-01.3).
-PERFIS_QUE_AGENDAM = ("orientador", "professor_disciplina")
-
 # Campo do formulário de cada papel apontado pelo serviço (US-23 E2). [US-23][RBN-DEF-02.1]
 CAMPOS_DA_BANCA = {papel: campo for campo, papel in CAMPOS_DO_FORMULARIO.items()}
 
-# Campos do agendamento que voltam preenchidos do cadastro rápido do Membro Externo.
-CAMPOS_QUE_VOLTAM = ("tcc", "data", "h_inicio", "formato", "local", "link", *CAMPOS_DO_FORMULARIO)
+# Campos do agendamento e do "Alterar banca" que voltam preenchidos do cadastro rápido do
+# Membro Externo (a justificativa é do "Alterar banca", DF-23-01). [US-23][FR-010][FR-011]
+CAMPOS_QUE_VOLTAM = (
+    "tcc",
+    "data",
+    "h_inicio",
+    "formato",
+    "local",
+    "link",
+    "justificativa",
+    *CAMPOS_DO_FORMULARIO,
+)
 
 
 @perfil_requerido()
@@ -78,7 +85,8 @@ def defesas(request):
         "mostra_curso": gestao,
         "cursos": Cursos.objects.order_by("cur_nome") if gestao else [],
         "curso": curso,
-        "pode_agendar": tem_perfil(request.user, *PERFIS_QUE_AGENDAM),
+        # Só quem agenda em algum curso (RBN-DEF-01.3; DF-21-02). [US-21][FR-003]
+        "pode_agendar": permissoes_defesa.agenda_em_algum_curso(request.user),
         "url_agendar": reverse("defesa:agendar"),
         # Spec 009 (IC-06): botão "Agenda de defesas (PDF)", com a query string atual.
         # [US-30][RBN-DEF-08.1]
@@ -145,15 +153,38 @@ def _tccs_para_o_formulario(request):
     return tccs
 
 
+def _turma_arquivada_no_envio(request):
+    """No envio do Agendar, o TCC escolhido cuja turma foi arquivada com o formulário aberto
+    (DF-21-01): a lista de elegíveis já o exclui, e sem esta conferência a tela mostraria a E2 ou
+    a recusa do campo TCC em vez da MT25. Só para quem agenda o TCC (pode_agendar), para não
+    revelar nada a outros docentes. [US-21][RBN-DEF-01.3][RBN-CAD-04.5][FR-003]
+    """
+    if request.method != "POST":
+        return False
+    tcc_id = id_valido(request.POST.get("tcc", ""))  # [Q-153]
+    if tcc_id is None:
+        return False
+    tcc = TCCs.objects.select_related("tcc_tur__tur_cur").filter(pk=tcc_id).first()
+    return (
+        tcc is not None
+        and turma_arquivada(tcc.tcc_tur)
+        and permissoes_defesa.pode_agendar(request.user, tcc)
+    )
+
+
 @perfil_requerido("docente")
 def agendar(request):
     """ "Agendar sessão de defesa" (US-21 e US-23; botão Agendar: US-22 e US-24). Sem TCC
     elegível, não abre o formulário e volta com a E2. Recusas do serviço voltam ao formulário com
     a mensagem, sem gravar nada; sucesso volta à tela de origem com "Defesa agendada com
-    sucesso". [US-21][US-22][US-23][US-24][RBN-DEF-01.1][RBN-DEF-01.3][RBN-DEF-03.1]
-    [RBN-DEF-03.2][FR-001 a FR-006][FR-014 a FR-016][FR-018]
+    sucesso". Turma do TCC arquivada com o formulário aberto: volta com a MT25, sem gravar
+    (DF-21-01). [US-21][US-22][US-23][US-24][RBN-DEF-01.1][RBN-DEF-01.3][RBN-DEF-03.1]
+    [RBN-DEF-03.2][RBN-CAD-04.5][FR-001 a FR-006][FR-014 a FR-016][FR-018]
     """
     voltar = _origem(request)
+    if _turma_arquivada_no_envio(request):
+        messages.warning(request, mensagens_cadastro.MT25_TURMA_ARQUIVADA)
+        return redirect(voltar)
     tccs = _tccs_para_o_formulario(request)
     if not tccs.exists():
         messages.error(request, mensagens.NENHUM_TCC_DISPONIVEL)
@@ -304,14 +335,18 @@ def _erro_no_formulario(form, erro):
 def alterar_banca(request, def_id):
     """ "Alterar banca" (US-23 C): só quem pode agendar o TCC, com a sessão Agendada ou
     Reagendada (senão M-02). Recusas (E3 a E7 e conflito, US-22 E) voltam ao formulário sem
-    gravar; sucesso volta à sessão com a MD-09.
-    [US-23][US-22][RBN-DEF-02.4][RBN-DEF-03.1][FR-011][FR-012][FR-015]
+    gravar; sucesso volta à sessão com a MD-09. Tem o atalho do cadastro rápido do Membro
+    Externo, como o agendamento (US-23 B; DF-23-01): na volta, os campos trazidos na query e o
+    membro recém-cadastrado substituem a banca atual nos valores iniciais.
+    [US-23][US-22][RBN-DEF-02.3][RBN-DEF-02.4][RBN-DEF-03.1][FR-010][FR-011][FR-012][FR-015]
     """
     registro = sessao_ou_404(def_id)
     if not permissoes_defesa.pode_alterar_banca(request.user, registro):
         raise PermissionDenied
     banca = services_defesa.banca_por_papel(registro)
-    form = AlterarBancaForm(request.POST or None, sessao=registro, banca=banca)
+    form = AlterarBancaForm(
+        request.POST or None, sessao=registro, banca=banca, initial=_iniciais(request)
+    )
     if request.method == "POST" and form.is_valid():
         nova = form.nova_banca()
         presidente = id_valido(request.POST.get("presidente", ""))  # [Q-153]
@@ -326,7 +361,13 @@ def alterar_banca(request, def_id):
         else:
             messages.success(request, mensagens.MD09_BANCA_ALTERADA)
             return redirect("defesa:sessao", def_id=registro.pk)
-    contexto = {"form": form, "sessao": registro, "presidente": form.presidente}
+    contexto = {
+        "form": form,
+        "sessao": registro,
+        "presidente": form.presidente,
+        "url_cadastrar_externo": _atalho_do_externo(request),
+        "texto_cadastrar_externo": mensagens.LINK_CADASTRAR_EXTERNO,
+    }
     return render(request, "defesa/form_alterar_banca.html", contexto)
 
 

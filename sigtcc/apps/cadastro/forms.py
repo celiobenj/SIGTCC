@@ -13,6 +13,7 @@ from sigtcc.apps.cadastro import mensagens, services
 from sigtcc.apps.cadastro.choices import Titulacao
 from sigtcc.apps.cadastro.mensagens import M14_CAMPO_OBRIGATORIO
 from sigtcc.apps.cadastro.validators import RegraSenhaSigtcc
+from sigtcc.apps.cadastro.widgets import CampoSenha  # DF-11-01 [US-11][FR-024]
 
 MATRICULA = re.compile(r"\d{10}")
 DOMINIO_UEA = "@uea.edu.br"
@@ -87,7 +88,7 @@ class FormularioLogin(forms.Form):
     senha = forms.CharField(
         label="Senha",
         required=False,
-        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        widget=CampoSenha(attrs={"autocomplete": "current-password"}),
     )
     next = forms.CharField(required=False, widget=forms.HiddenInput)
 
@@ -189,11 +190,11 @@ class AtivacaoForm(FormularioPrimeiroErro):
     senha = forms.CharField(
         label="Senha",
         help_text=mensagens.REGRA_SENHA,
-        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        widget=CampoSenha(attrs={"autocomplete": "new-password"}),
     )
     confirmacao = forms.CharField(
         label="Confirmação de Senha",
-        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        widget=CampoSenha(attrs={"autocomplete": "new-password"}),
     )
 
     def clean_senha(self):
@@ -220,16 +221,16 @@ class AlterarSenhaForm(FormularioPrimeiroErro):
 
     senha_atual = forms.CharField(
         label="Senha Atual",
-        widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}),
+        widget=CampoSenha(attrs={"autocomplete": "current-password"}),
     )
     nova_senha = forms.CharField(
         label="Nova Senha",
         help_text=mensagens.REGRA_SENHA,
-        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        widget=CampoSenha(attrs={"autocomplete": "new-password"}),
     )
     confirmacao = forms.CharField(
         label="Confirmação da Nova Senha",
-        widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
+        widget=CampoSenha(attrs={"autocomplete": "new-password"}),
     )
 
     def __init__(self, usuario, *args, **kwargs):

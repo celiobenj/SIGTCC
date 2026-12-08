@@ -14,16 +14,7 @@
   <h2 class="pg">Docentes</h2>
   <a class="fab" href="{% url 'cadastro:contas_docente_novo' %}"><span class="ms">add</span>Cadastrar docente</a>
 </div>
-<form method="get" class="filtros mt16" aria-label="Filtro de Curso">
-  <div class="campo">
-    <label for="filtro-curso">Curso</label>
-    <select id="filtro-curso" name="curso" data-envia-ao-mudar>
-      {% for curso in cursos %}<option value="{{ curso.pk }}"{% if filtro == curso.pk|stringformat:"s" %} selected{% endif %}>{{ curso.cur_nome }}</option>{% endfor %}
-      <option value="todos"{% if filtro == "todos" %} selected{% endif %}>Todos</option>
-    </select>
-  </div>
-  <noscript><button type="submit" class="btn txt">Filtrar</button></noscript>
-</form>
+{% include "includes/filtro_curso.html" %}
 {% url 'cadastro:contas_docente_inativar' 0 as rota_inativar %}
 {% url 'cadastro:contas_docente_reativar' 0 as rota_reativar %}
 {% if linhas %}

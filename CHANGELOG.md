@@ -4,6 +4,85 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 
 ## [Não lançado]
 
+## [v1.0.0] - 07/12/2026 - Marco TP4
+
+Baseline 4: versão final do SIGTCC. Sobre a v0.3.1, traz as correções dos 27 defeitos da execução
+dos casos de teste de sistema das 10 features (PRs #33 a #37): 25 corrigidos, com teste de
+regressão (o DF-62-02, só de CSS, sem teste automático), e 2 concluídos sem mudança de código
+(DF-54-01 não reproduzido, Q-158; DF-06-01 não é defeito, Q-159). Os testes da Defesa passam a
+usar datas relativas para as sessões Agendadas e Reagendadas. Suíte com 1944 testes automatizados.
+
+### Corrigido
+
+- DF-54-01 (CT-54-10): alteração do E-mail Institucional da Secretaria pelo Coordenador com "Sua
+  senha" errada. Verificado: o sistema já recusa com "Senha incorreta" (MC-11) e não grava; o
+  defeito não se reproduziu. Teste de regressão acrescentado (senha errada, senha certa e
+  alteração sem trocar o e-mail).
+- DF-06-01 (CT-06-17): validade dos Membros Externos depois do cancelamento da sessão. Verificado:
+  as validades diferentes seguem a US-06 (fluxos C e F), sem mudança de código. Teste de
+  regressão acrescentado pelo cancelamento da Defesa.
+- DF-73-01 (CT-73-11): a ficha do aluno e o bloco da aba Alunos mostravam "Transferir" para o TCC
+  com sessão de defesa Agendada, Reagendada ou Em Andamento, que o sistema já recusava com "Não é
+  possível transferir: há sessão de defesa ativa." (MT-18). Com sessão ativa, o botão não aparece.
+- DF-74-01 (CT-74-11): o mesmo para "Encerrar participação", que o sistema já recusava com a
+  MT-30. Com sessão de defesa ativa, a ficha e a aba Alunos não oferecem o botão.
+- DF-72-01 (CT-72-08 e CT-72-09): a edição do aluno gravava um Curso divergente do curso da turma
+  sem o alerta da matrícula. Agora mostra o mesmo alerta (MT-13), e o código sem equivalência
+  continua como "Código não reconhecido".
+- DF-08-01 (CT-08-01): o campo Curso da matrícula, de texto livre com até 20 caracteres, não
+  aceitava o nome do curso. Na matrícula individual e na edição, o Curso passa a ser escolhido numa
+  lista com os códigos da tabela de equivalência, cada um com o nome do curso; código fora dela é
+  recusado com "Código não reconhecido", também em cada linha da importação (Q-161, aberta para a PO). A aba Alunos mostra o Status da Conta do
+  aluno quando não está Ativa, e a tela do aluno mostra sempre o Status da Conta (Q-160).
+- DF-39-01 (CT-39-06): a Secretaria não tinha o filtro de Curso nas telas Turmas e Turmas
+  arquivadas. As duas ganham o filtro da US-39, com o Curso Vinculado como valor inicial e a opção
+  Todos; turmas de outro curso aparecem na lista sem link. Em Relatórios, o filtro já existia em
+  todos os relatórios da Secretaria, com o Curso Vinculado (conferido nas Secretarias de EC, SI e
+  LC; sem mudança de código).
+- DF-12-01 (CT-12-10): em Alterar senha e Redefinir senha, com Nova Senha inválida, a regra "A
+  senha deve ter de 8 a 64 caracteres, com ao menos 1 letra e 1 número" aparece uma vez só, como
+  erro; a dica de um campo some só quando repete o erro dele.
+- DF-11-01 (CT-11-01): botão próprio de mostrar/ocultar a senha, igual em todos os navegadores, no
+  login, na ativação, no Alterar senha, no Redefinir senha e no "Sua senha" da Gestão de Contas; o
+  ícone nativo do navegador fica desligado.
+- DF-23-01 (CT-23-05): o "Alterar banca" ganha o atalho "O Membro Externo não está na lista?
+  Cadastrar", como o agendamento; na volta, o membro recém-cadastrado fica no campo em foco e os
+  demais campos, inclusive a Justificativa, ficam preenchidos.
+- DF-21-01 (CT-21-21): com a turma arquivada enquanto o formulário Agendar está aberto, o envio
+  mostra "Esta turma está arquivada e só pode ser consultada." (MT25), sem gravar, em vez de
+  "Nenhum TCC disponível para agendamento".
+- DF-21-02 (CT-21-27): o botão "Agendar defesa" da tela Defesas aparece só para quem agenda no
+  curso (Orientador em Eng. Comp.; Professor da Disciplina em SI e LIC), não para Orientadores de
+  SI e LIC.
+- DF-40-01 (CT-40-03): na tela Defesas, os atalhos Esta Semana, Este Mês e Próximos 30 Dias
+  preenchem Data Inicial e Data Final, como nos Relatórios; o Período Letivo continua sem datas.
+- DF-18-01 e DF-18-02 (CT-18-03 e CT-18-04): o docente com 5 ou mais orientandos não tinha alerta
+  ao aceitar um pedido. A tela Orientações passa a mostrar o alerta na seção "Pedidos de
+  orientação" e, ao passar de 5, um aviso depois da MO-15, sem bloquear o aceite (MO-28; Q-162).
+- DF-62-02: o comentário longo sem espaços ultrapassava a largura do card da ata. O texto agora
+  quebra dentro do card e mantém os parágrafos; Pauta e Metas recebem a mesma quebra.
+- DF-17-01 (CT-17-04): "Enviar pedido" de orientação sem orientador mostrava a M-14 só no topo da
+  página. Agora a lista fica destacada, com a M-14 junto a ela.
+- DF-64-01 (CT-64-03): a mesma correção no pedido de troca de orientador.
+- DF-45-04 (CT-45-22): a MO-25 (coorientador externo reaproveitado) ficava fora da tela porque a
+  página rolava até a seção Orientação. As mensagens passam a aparecer no início da seção aberta.
+- DF-45-01, DF-45-02 e DF-45-03 (CT-45-12, 15 e 20): Nome, E-mail e Instituição do coorientador
+  externo ganham o contador de caracteres e, no limite, o contador vermelho e a mensagem do campo
+  (MO-29 no E-mail; Q-163). Acima de 150 caracteres, o Nome não soma mais a M-14.
+- DF-19-01 e DF-19-02 (CT-19-11 e 14): Pauta e Metas do registro da ata mostram, no limite, o
+  contador vermelho e a MO-19 junto ao campo.
+- DF-61-01 e DF-61-02 (CT-61-08 e 11): o mesmo na edição da ata.
+- DF-62-01 (CT-62-05): o mesmo no comentário da ata (1.000 caracteres).
+
+### Pendências
+
+- Confirmação da PO nas questões abertas da execução dos testes: Q-158 (refazer o CT-54-10 na
+  tela), Q-159 (DF-06-01 como não defeito), Q-161 (Curso da matrícula só pela tabela de
+  equivalência, no lugar do E6 da US-08), Q-162 (alerta de orientandos também na tela
+  Orientações) e Q-163 (contador e aviso de limite nos campos de texto).
+- Atualização das US no Drive: US-41 com o Status da Conta (Q-160), US-08 (Q-161), US-19 e US-45
+  (Q-163) e US-09 com a regra da Q-120 (Q-164), além das linhas pendentes da planilha da Parte C.
+
 ## [v0.3.1] - 11/11/2026 - Hotfix: migração dos descritores no Render
 
 ### Corrigido

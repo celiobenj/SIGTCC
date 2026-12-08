@@ -11,7 +11,13 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 
-from sigtcc.apps.cadastro import mensagens, services_orientacao, services_tcc, services_turmas
+from sigtcc.apps.cadastro import (
+    mensagens,
+    services_contas,
+    services_orientacao,
+    services_tcc,
+    services_turmas,
+)
 from sigtcc.apps.cadastro.choices import TipoSolicitacao
 from sigtcc.apps.cadastro.forms_orientacao import CoorientadorForm
 from sigtcc.apps.cadastro.permissoes import perfil_requerido
@@ -43,8 +49,9 @@ def enviar_pedido_orientacao(request, tur_id):
     services_tcc.turma_do_aluno(tur_id, request.user)  # vínculo antes de tudo (404, sem IDOR)
     doc_id = id_valido(request.POST.get("docente") or "")  # [Q-153]
     if doc_id is None:
-        messages.error(request, mensagens.M14_CAMPO_OBRIGATORIO)
-        return _volta_secao(tur_id)
+        # DF-17-01 e DF-64-01: a M-14 vai junto ao campo (destaque de campo com erro), não no
+        # topo; "erro=docente" é só um sinal, o texto vem de mensagens.py no meu_tcc. [FR-001]
+        return redirect(f"{_volta_secao(tur_id).url}&erro=docente")
     try:
         pedido = services_orientacao.enviar_pedido(request.user, tur_id, doc_id)
     except TurmaArquivada:
@@ -277,9 +284,29 @@ def _responder(request, sol_id, servico):
 def aceitar_solicitacao(request, sol_id):
     """Rota 14: "Aceitar" pedido ou convite (só o docente indicado; senão 404).
 
+    No aceite de pedido (não de convite), avisa com a MO-28 se o docente passou de 5 orientandos;
+    o aceite já foi gravado (spec 006, FR-054; Q-162). [RBN-CAD-11.3][FR-054]
     [US-18][US-36][RBN-CAD-10.2][RBN-CAD-10.4][FR-010][FR-032]
     """
-    return _responder(request, sol_id, services_orientacao.aceitar_solicitacao)
+
+    aviso = []
+
+    def aceitar_e_contar(docente, sol_id):
+        texto = services_orientacao.aceitar_solicitacao(docente, sol_id)
+        if texto == mensagens.MO15_PEDIDO_ACEITO:
+            total = services_contas.quantidade_de_orientandos(docente.pk)
+            if total > services_contas.LIMITE_ORIENTANDOS:
+                aviso.append(
+                    mensagens.MO28_ACEITE_ACIMA_DO_LIMITE.format(
+                        total=total, limite=services_contas.LIMITE_ORIENTANDOS
+                    )
+                )
+        return texto
+
+    resposta = _responder(request, sol_id, aceitar_e_contar)
+    for texto in aviso:  # depois da MO-15, para a mensagem de sucesso vir primeiro
+        messages.warning(request, texto)
+    return resposta
 
 
 @require_POST

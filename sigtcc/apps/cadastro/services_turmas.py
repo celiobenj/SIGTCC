@@ -256,10 +256,16 @@ class ErroTurma(Exception):
         self.campo = campo
 
 
-def turmas_visiveis(usuario, arquivadas=False):
+# Valor padrão de curso_id em turmas_visiveis: o Curso Vinculado da Secretaria.
+_CURSO_DO_USUARIO = object()
+
+
+def turmas_visiveis(usuario, arquivadas=False, curso_id=_CURSO_DO_USUARIO):
     """Turmas que o usuário abre: as que o Docente é Professor da Disciplina ou as do curso da
-    Secretaria (spec Q9), ativas ou arquivadas.
-    [US-07][RBN-CAD-04.5][FR-008][FR-010][Q9]
+    Secretaria (spec Q9), ativas ou arquivadas. Para a Secretaria, curso_id é o filtro de Curso
+    da US-39: sem ele, o Curso Vinculado; None, todos os cursos (DF-39-01). O Docente não tem o
+    filtro (US-39 E6).
+    [US-07][US-39][RBN-CAD-04.5][RBN-CAD-14.1][FR-008][FR-010][Q9]
     """
     status = StatusTurma.ARQUIVADA if arquivadas else StatusTurma.ATIVA
     turmas = Turmas.objects.select_related("tur_cur", "tur_dis", "tur_doc__doc").filter(
@@ -269,7 +275,10 @@ def turmas_visiveis(usuario, arquivadas=False):
     if tipo == "docente":
         turmas = turmas.filter(tur_doc_id=usuario.pk)
     elif tipo == "secretaria":
-        turmas = turmas.filter(tur_cur_id=usuario.secretarios.sec_cur_id)
+        if curso_id is _CURSO_DO_USUARIO:
+            curso_id = usuario.secretarios.sec_cur_id
+        if curso_id is not None:
+            turmas = turmas.filter(tur_cur_id=curso_id)
     else:
         return Turmas.objects.none()
     return turmas.order_by("-tur_ano", "-tur_semestre", "tur_identificador")
@@ -420,6 +429,14 @@ def alunos_da_turma(turma):
             ori_tcc__tcc_tur=turma, ori_status=StatusOrientacao.ATIVA
         )
     }
+    # DF-73-01 e DF-74-01 (CT-73-11, CT-74-11): TCCs com sessão de defesa ativa, numa só
+    # consulta: sem "Transferir" (MT-18; US-08 E8) nem "Encerrar participação" (MT-30; Q14).
+    # [US-08][US-09][RBN-CAD-05.6][RBN-CAD-08.4]
+    com_sessao_ativa = set(
+        Defesas.objects.filter(
+            def_tcc__tcc_tur=turma, def_status__in=STATUS_SESSAO_ATIVA
+        ).values_list("def_tcc_id", flat=True)
+    )
     cursos = {
         e.eqc_codigo_uea: e.eqc_cur
         for e in EquivalenciaCursos.objects.select_related("eqc_cur").filter(
@@ -438,12 +455,16 @@ def alunos_da_turma(turma):
                 "tcc": tcc,
                 "status_tcc": tcc.tcc_status if tcc else "",
                 "encerrado": bool(tcc and participacao_encerrada(tcc)),
-                "encerravel": aluno_pode_ser_encerrado(tcc),
+                "encerravel": aluno_pode_ser_encerrado(tcc) and tcc.pk not in com_sessao_ativa,
                 # Spec 006 (IC-02; FR-017): dados do bloco.
                 "titulo": (tcc.tcc_titulo or "") if tcc else "",
                 "area": tcc.tcc_ari.ari_nome if tcc and tcc.tcc_ari_id else "",
                 "orientador": orientadores.get(tcc.pk, "") if tcc else "",
-                "transferivel": bool(tcc and tcc.tcc_status in STATUS_TCC_TRANSFERIVEL),
+                "transferivel": bool(
+                    tcc
+                    and tcc.tcc_status in STATUS_TCC_TRANSFERIVEL
+                    and tcc.pk not in com_sessao_ativa
+                ),
             }
         )
     return linhas
@@ -839,14 +860,23 @@ def matricular(professor, turma, matricula, nome, codigo_curso):
             _criar_orientacao_automatica(tcc, turma)
         estado = EstadoMatricula.CRIADO if novo else EstadoMatricula.VINCULADO
     criar_entregas_do_aluno(aluno, turma)
-    if curso is not None and curso.pk != turma.tur_cur_id:
-        avisos.append(
-            mensagens.MT13_CURSO_DIVERGENTE.format(
-                curso_aluno=curso.cur_nome, curso_turma=turma.tur_cur.cur_nome
-            )
-        )
+    aviso = aviso_de_curso_divergente(curso, turma)
+    if aviso:
+        avisos.append(aviso)
     return ResultadoMatricula(
         estado, aluno, mensagens.ALUNO_MATRICULADO, avisos, curso_reconhecido=curso is not None
+    )
+
+
+def aviso_de_curso_divergente(curso, turma):
+    """Alerta MT-13 quando o curso reconhecido do aluno é diferente do curso da turma; None sem
+    divergência ou sem curso reconhecido (o código aparece como "Código não reconhecido", E6).
+    Usado na matrícula e na edição do aluno (DF-72-01). [US-08][RBN-CAD-05.7][FR-015][FR-019]
+    """
+    if curso is None or curso.pk == turma.tur_cur_id:
+        return None
+    return mensagens.MT13_CURSO_DIVERGENTE.format(
+        curso_aluno=curso.cur_nome, curso_turma=turma.tur_cur.cur_nome
     )
 
 
@@ -860,7 +890,10 @@ def matricular_individual(professor, tur_id, matricula, nome, codigo_curso):
 def editar_aluno(professor, tur_id, alu_id, nome, codigo_curso):
     """Corrige Nome Completo e Curso do aluno da turma; a Matrícula não muda (RBN-CAD-05.3).
 
-    [US-08][RBN-CAD-05.3][FR-019][I-7]
+    Devolve os avisos da edição: o alerta de divergência de curso (MT-13), com a mesma regra da
+    matrícula (US-08 C, E7; DF-72-01). Código sem equivalência aparece como "Código não
+    reconhecido" na ficha e na lista (E6).
+    [US-08][RBN-CAD-05.3][RBN-CAD-05.7][FR-015][FR-019][I-7]
     """
     with transaction.atomic():
         turma = turma_para(professor, tur_id, ALTERAR, travar=True)
@@ -870,7 +903,8 @@ def editar_aluno(professor, tur_id, alu_id, nome, codigo_curso):
         aluno.alu.save(update_fields=["usu_nome"])
         aluno.alu_codigo_curso = codigo_curso
         aluno.save(update_fields=["alu_codigo_curso"])
-    return aluno
+    aviso = aviso_de_curso_divergente(curso_do_codigo(codigo_curso), turma)
+    return [aviso] if aviso else []
 
 
 # =============================================================================================

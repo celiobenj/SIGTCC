@@ -24,13 +24,14 @@ from sigtcc.apps.cadastro.forms_turmas import (
     TransferenciaForm,
     TurmaForm,
 )
-from sigtcc.apps.cadastro.models import EquivalenciaCursos
+from sigtcc.apps.cadastro.models import Cursos
 from sigtcc.apps.cadastro.permissoes import (
     perfil_requerido,
     pode_alterar_turma,
     pode_transferir,
     tipo_conta,
 )
+from sigtcc.apps.cadastro.services_contas import filtro_de_curso
 from sigtcc.apps.cadastro.services_turmas import (
     ALTERAR,
     CONSULTAR,
@@ -101,16 +102,37 @@ def _com_qtd_alunos(turmas):
     return turmas.annotate(qtd_alunos=Count("alunosturmas"))
 
 
+def _turmas_com_filtro(request, arquivadas):
+    """Turmas da tela e o contexto do filtro de Curso: só a Secretaria tem o filtro (US-39), com
+    o Curso Vinculado como valor inicial e a opção Todos; "curso_proprio" diz quais cartões abrem a
+    turma (os do curso dela; spec Q9). DF-39-01 (CT-39-06).
+    [US-07][US-39][RBN-CAD-14.1][FR-010][Q9]
+    """
+    if tipo_conta(request.user) != "secretaria":
+        return _com_qtd_alunos(services_turmas.turmas_visiveis(request.user, arquivadas)), {}
+    cur_id, filtro = filtro_de_curso(request.user, request.GET.get("curso"))
+    turmas = services_turmas.turmas_visiveis(request.user, arquivadas, curso_id=cur_id)
+    contexto = {
+        "mostra_filtro_curso": True,
+        "cursos": Cursos.objects.order_by("cur_nome"),
+        "filtro": filtro,
+        "curso_proprio": request.user.secretarios.sec_cur_id,
+    }
+    return _com_qtd_alunos(turmas), contexto
+
+
 @perfil_requerido("docente", "secretaria")
 def turmas(request):
     """Turmas ativas do Docente (Professor da Disciplina) ou do curso da Secretaria (Q9).
 
     [US-07][FR-010][Q9]
     """
+    lista, filtro = _turmas_com_filtro(request, arquivadas=False)
     contexto = {
-        "turmas": _com_qtd_alunos(services_turmas.turmas_visiveis(request.user)),
+        "turmas": lista,
         "pode_criar": tipo_conta(request.user) == "docente",
         "arquivadas": False,
+        **filtro,
     }
     return render(request, "cadastro/turmas/lista.html", contexto)
 
@@ -118,11 +140,8 @@ def turmas(request):
 @perfil_requerido("docente", "secretaria")
 def turmas_arquivadas(request):
     """Área de turmas arquivadas, só para consulta (RBN-CAD-04.5). [US-07][FR-008][FR-010]"""
-    contexto = {
-        "turmas": _com_qtd_alunos(services_turmas.turmas_visiveis(request.user, arquivadas=True)),
-        "pode_criar": False,
-        "arquivadas": True,
-    }
+    lista, filtro = _turmas_com_filtro(request, arquivadas=True)
+    contexto = {"turmas": lista, "pode_criar": False, "arquivadas": True, **filtro}
     return render(request, "cadastro/turmas/arquivadas.html", contexto)
 
 
@@ -292,14 +311,6 @@ def turma_arquivar(request, tur_id):
 # ---------------------------------------------------------------------------------------------
 
 
-def _codigos_de_curso():
-    """Sugestões do campo Curso: códigos da equivalência com o nome do curso (sem JavaScript).
-
-    [US-08][RBN-CAD-05.7][B18]
-    """
-    return EquivalenciaCursos.objects.select_related("eqc_cur").order_by("eqc_codigo_uea")
-
-
 def _avisar_resultado(request, resultado):
     """Mensagem principal e avisos (MT-13, MT-29) da matrícula. [US-08][Q16][RBN-CAD-05.7]"""
     messages.success(request, resultado.mensagem)
@@ -330,7 +341,6 @@ def matricular(request, tur_id):
         "turma": registro,
         "form": formulario,
         "erro": erro,
-        "codigos": _codigos_de_curso(),
     }
     return render(request, "cadastro/turmas/matricular.html", contexto)
 
@@ -338,9 +348,10 @@ def matricular(request, tur_id):
 @perfil_requerido("docente", "secretaria")
 @trata_turma_arquivada
 def aluno_editar(request, tur_id, alu_id):
-    """Edição do Nome Completo e do Curso; a Matrícula é só leitura (RBN-CAD-05.3).
+    """Edição do Nome Completo e do Curso; a Matrícula é só leitura (RBN-CAD-05.3). Curso
+    diferente do da turma: alerta MT-13, como na matrícula (US-08 C, E7).
 
-    [US-08][RBN-CAD-05.3][FR-019][I-7]
+    [US-08][RBN-CAD-05.3][RBN-CAD-05.7][FR-019][I-7]
     """
     registro = services_turmas.turma_para(request.user, tur_id, ALTERAR)
     aluno = services_turmas.vinculo_na_turma(registro, alu_id)
@@ -350,14 +361,18 @@ def aluno_editar(request, tur_id, alu_id):
     )
     if request.method == "POST" and formulario.is_valid():
         dados = formulario.cleaned_data
-        services_turmas.editar_aluno(request.user, tur_id, alu_id, dados["nome"], dados["curso"])
+        avisos = services_turmas.editar_aluno(
+            request.user, tur_id, alu_id, dados["nome"], dados["curso"]
+        )
         messages.success(request, mensagens.MT14_ALUNO_ATUALIZADO)
+        # DF-72-01 (CT-72-08): o alerta de curso divergente, como na matrícula (MT-13).
+        for aviso in avisos:
+            messages.warning(request, aviso)
         return _voltar(request, tur_id, alu_id)
     contexto = {
         "turma": registro,
         "aluno": aluno,
         "form": formulario,
-        "codigos": _codigos_de_curso(),
         "url_cancelar": _url_cancelar(request, registro, aluno),
     }
     return render(request, "cadastro/turmas/editar_aluno.html", contexto)

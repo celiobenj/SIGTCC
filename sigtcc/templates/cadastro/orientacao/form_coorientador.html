@@ -35,4 +35,5 @@
   </form>
 </section>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/alternar_tipo.js' %}"></script>{% endblock %}
+{# contador.js: contador e aviso de limite de Nome, E-mail e Instituição (FR-055; Q-163). [US-45] #}
+{% block scripts %}<script src="{% static 'js/alternar_tipo.js' %}"></script><script src="{% static 'js/contador.js' %}"></script>{% endblock %}

@@ -9,7 +9,7 @@ amarelo = espera ou atenção).
 
 from django import template
 
-from sigtcc.apps.cadastro.choices import Homologacao, StatusTCC
+from sigtcc.apps.cadastro.choices import Homologacao, StatusConta, StatusTCC
 
 register = template.Library()
 
@@ -45,3 +45,19 @@ def cor_status_tcc(status):
 def cor_homologacao(homologacao):
     """Classe de cor do chip do aproveitamento do artigo; vazio sem valor. [US-20][RBN-CAD-12.3]"""
     return _COR_HOMOLOGACAO.get(homologacao, "")
+
+
+# Status da Conta: Ativa em verde, à espera da ativação em amarelo, Inativa ou Expirada em
+# vermelho (as mesmas cores das listas de contas). [US-08][US-41][RBN-CAD-05.1]
+_COR_STATUS_CONTA = {
+    StatusConta.ATIVA: "verde",
+    StatusConta.AGUARDANDO_ATIVACAO: "amarelo",
+    StatusConta.INATIVA: "vermelho",
+    StatusConta.EXPIRADA: "vermelho",
+}
+
+
+@register.filter
+def cor_status_conta(status):
+    """Classe de cor do chip do Status da Conta (DF-08-01). [US-08][US-41][RBN-CAD-05.1]"""
+    return _COR_STATUS_CONTA.get(status, "")

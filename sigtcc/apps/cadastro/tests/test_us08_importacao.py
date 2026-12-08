@@ -90,12 +90,14 @@ class ImportacaoTest(TesteTurmas):
         pagina = self.client.get(reverse("cadastro:turma", args=[self.turma.pk]))
         self.assertContains(pagina, "Engenharia de Computação")
 
-    def test_cenario8_codigo_nao_reconhecido(self):
-        self.enviar(arquivo_csv([("2026100001", "Ana Maria", "EST99XXXX")]))
+    def test_cenario8_codigo_nao_reconhecido_rejeita_a_linha(self):
+        """DF-08-01 (Q-161): a linha com código fora da tabela de equivalência é rejeitada com o
+        motivo "Código não reconhecido" (substitui o E6 da US-08). [RBN-CAD-05.7]"""
+        previa = self.enviar(arquivo_csv([("2026100001", "Ana Maria", "EST99XXXX")]))
+        self.assertContains(previa, mensagens.CURSO_NAO_RECONHECIDO)
         resposta = self.confirmar()
-        self.assertContains(resposta, mensagens.MT15_RESUMO_IMPORTACAO.format(n=1, r=0, c=1))
-        pagina = self.client.get(reverse("cadastro:turma", args=[self.turma.pk]))
-        self.assertContains(pagina, mensagens.CURSO_NAO_RECONHECIDO)
+        self.assertContains(resposta, mensagens.MT15_RESUMO_IMPORTACAO.format(n=0, r=1, c=0))
+        self.assertFalse(Alunos.objects.filter(alu_matricula="2026100001").exists())
 
     def test_cenario14_xlsx_de_3_mb(self):
         grande = SimpleUploadedFile("alunos.xlsx", b"PK\x03\x04" + b"\x00" * (3 * 1024 * 1024))
@@ -333,7 +335,8 @@ class ImportacaoTest(TesteTurmas):
         ]
         self.enviar(arquivo_csv(linhas))
         resposta = self.confirmar()
-        self.assertContains(resposta, mensagens.MT15_RESUMO_IMPORTACAO.format(n=3, r=1, c=1))
+        # DF-08-01 (Q-161): EST99XXXX deixa de ser matriculado e entra nas linhas rejeitadas.
+        self.assertContains(resposta, mensagens.MT15_RESUMO_IMPORTACAO.format(n=2, r=2, c=0))
 
     def test_modelo_importacao_csv_utf8_bom_ponto_e_virgula(self):
         resposta = self.client.get(reverse("cadastro:modelo_importacao"))

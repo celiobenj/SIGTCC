@@ -292,12 +292,13 @@ class AlterarBancaForm(forms.Form):
     justificativa = JustificativaField()
 
     def __init__(self, *args, sessao, banca, **kwargs):
-        """`banca` = composição atual ({papel: Usuarios}), para os valores iniciais.
-        [US-23][RBN-DEF-02.4]
+        """`banca` = composição atual ({papel: Usuarios}), para os valores iniciais. O `initial`
+        recebido (volta do cadastro rápido do Membro Externo, DF-23-01) vale por cima dela.
+        [US-23][RBN-DEF-02.3][RBN-DEF-02.4][FR-010]
         """
-        kwargs.setdefault(
-            "initial", {campo: banca.get(papel) for campo, papel in CAMPOS_DA_BANCA.items()}
-        )
+        iniciais = {campo: banca.get(papel) for campo, papel in CAMPOS_DA_BANCA.items()}
+        iniciais.update(kwargs.pop("initial", None) or {})
+        kwargs["initial"] = iniciais
         super().__init__(*args, **kwargs)
         orientacao = orientacao_dos_tccs([sessao.def_tcc]).get(sessao.def_tcc_id, ("", set()))
         self.presidente = banca.get(PapelBanca.ORIENTADOR_PRESIDENTE)
@@ -422,12 +423,44 @@ class FiltroPeriodoForm(forms.Form):
 class FiltroDefesasForm(FiltroPeriodoForm):
     """Filtros da tela Defesas (US-40): período, Status (Todos por padrão) e, para o
     Coordenador de Curso e a Secretaria, Curso (US-39; o valor vem de
-    services_contas.filtro_de_curso). [US-40][US-39][RBN-DEF-01.4][RBN-CAD-14.1][FR-026][FR-027]
+    services_contas.filtro_de_curso). Os atalhos Esta Semana, Este Mês e Próximos 30 Dias
+    preenchem Data Inicial e Data Final, como nos Relatórios (DF-40-01); o Período Letivo continua
+    sem datas. [US-40][US-39][RBN-DEF-01.4][RBN-DEF-01.5][RBN-CAD-14.1][FR-025 a FR-027]
     """
 
+    # Atalho do envio anterior: trocar de atalho descarta as datas que o anterior preencheu.
+    atalho_anterior = forms.CharField(required=False, widget=forms.HiddenInput)
     status = forms.ChoiceField(
         label="Status",
         required=False,
         choices=[("", "Todos"), *StatusSessao.choices],
         widget=forms.Select(attrs={"class": "inp"}),
     )
+
+    def __init__(self, data=None, *args, **kwargs):
+        """Preenche as datas do atalho antes de validar (mesma regra de
+        relatorios.forms.FiltroRelatorioForm). [US-40][RBN-DEF-01.5][FR-025]
+        """
+        if data is not None:
+            data = data.copy()
+            self._preencher_datas_do_atalho(data)
+        super().__init__(data, *args, **kwargs)
+
+    @staticmethod
+    def _preencher_datas_do_atalho(data):
+        """Atalho trocado: descarta as datas recebidas. Atalho por datas sem datas: preenche com
+        services_defesa.intervalo_do_atalho. Atalho inválido: deixa a validação recusar.
+        [US-40][RBN-DEF-01.5][FR-025]
+        """
+        validos = set(services_defesa.ATALHOS_DE_PERIODO) - {"intervalo"}
+        atalho = data.get("atalho") or "periodo_letivo"
+        if atalho not in validos:
+            return
+        anterior = data.get("atalho_anterior")
+        if anterior in validos and anterior != atalho:
+            data["data_inicial"] = data["data_final"] = ""
+        tem_datas = data.get("data_inicial") or data.get("data_final")
+        if atalho != "periodo_letivo" and not tem_datas:
+            inicio, fim = services_defesa.intervalo_do_atalho(atalho)
+            data["data_inicial"], data["data_final"] = inicio.isoformat(), fim.isoformat()
+        data["atalho_anterior"] = atalho

@@ -492,6 +492,21 @@ MO27_ORIENTACAO_RECUSADA = (
 )
 MO27_ASSUNTO = "SIGTCC: orientação recusada"
 
+# MO-28: PROVISÓRIA (spec 006, Clarifications de 2026-12-07; índice Q-162; DF-18-01, DF-18-02).
+# Alerta de mais de {limite} orientandos na tela Orientações, antes e depois do aceite; não bloqueia
+# o aceite (RBN-CAD-11.3; US-18 E6). [US-18][RBN-CAD-11.3][FR-054]
+MO28_ALERTA_ORIENTANDOS = (
+    "Você já possui {total} orientandos. A recomendação é de até {limite}; "
+    "o aceite de um novo pedido não é bloqueado."
+)
+MO28_ACEITE_ACIMA_DO_LIMITE = (
+    "Você passou a ter {total} orientandos, acima da recomendação de {limite}."
+)
+
+# MO-29: PROVISÓRIA (spec 006, Clarifications de 2026-12-07, grupo E; índice Q-163; DF-45-02).
+# Limite do E-mail do coorientador externo (contador em 0 e servidor). [US-45 E4][FR-055]
+MO29_EMAIL_LIMITE = "Informe o e-mail com até 100 caracteres"
+
 # Tipos usados em {tipo} da MO-18 e da MO-26 (texto da própria tabela da spec).
 TIPO_PEDIDO_ORIENTACAO = "pedido de orientação"
 TIPO_CONVITE_COORIENTACAO = "convite de coorientação"
