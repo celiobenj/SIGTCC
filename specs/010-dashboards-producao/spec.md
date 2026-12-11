@@ -700,3 +700,12 @@ cópia exata das US-31, 47, 32 e 33.
 | MR-12 | Descrição: Produção de TCCs | "Trabalhos do período por curso, área de interesse ou modalidade" | Padrão visual, heurística 6 | Provisória |
 | MR-13 | Descrição: Artigos | "TCCs na modalidade Artigo Científico, com publicação e aproveitamento" | Padrão visual, heurística 6 | Provisória |
 | MR-14 | Aproveitamento sem análise | "Aguardando aceite ou publicação" | MO-22 da spec 006, a validar na Q-95 | Provisória |
+
+## Atualização de interface – hotfix v1.0.1 (11/12/2026)
+
+Relatório de usabilidade `docs/ux/relatorio_usabilidade_2026-12-11.md`. Só apresentação: regras, permissões, fluxos e mensagens literais continuam os mesmos; a exportação (PDF, CSV e XLSX) mantém todas as colunas.
+
+- **Menu e tela (UX-04, N1):** a lista de relatórios sai da coluna lateral interna (`.rel-menu`) e vira subitens de Gestão › Relatórios no menu principal, por perfil (Coordenador 10, Secretaria 6, Professor da Disciplina 5, Docente 1; Aluno e Membro Externo não veem o item). A tela `/relatorios/` continua, com o título literal "Selecione um relatório na lista" (MR-05) e, abaixo, cartões dos relatórios do perfil; o item ativo é por prefixo de rota.
+- **Dashboard (UX-03):** KPIs no topo (com pluralização correta e variação sobre o período anterior no Histórico), gráficos em SVG/HTML puro adequados ao dado e a tabela abaixo. Histórico de indicadores do NUCOMP: pizza do período (Vinculados = Defesas + Desistências + Demais; Artigos fica de fora por poder se sobrepor), colunas de Vinculados e barras agrupadas dos desfechos, cada bloco com escala própria. Pizzas e barras extras nos demais relatórios (Atividades, Membros Externos, Produção, Artigos, Formação e evasão).
+- **Tabela de Artigos (UX-01, N1, US-88):** na tela, Orientador fica abaixo de Aluno e Estrato Qualis/CAPES abaixo de Veículo (6 colunas); PDF, CSV e XLSX seguem com as 8.
+- **PDF (UX-05):** cabeçalho institucional do modelo da Ata Final (logo da UEA, três linhas centralizadas e logo da EST), com o curso do filtro ou "Núcleo de Computação - NUCOMP" quando o filtro é Todos; título centralizado, filtros aplicados, data e hora de geração e rodapé "Página X de Y". CSV e XLSX sem cabeçalho institucional.

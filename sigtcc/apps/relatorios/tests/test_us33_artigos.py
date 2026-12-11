@@ -158,7 +158,7 @@ class TesteArtigos(TesteRelatorios):
         self.assertEqual(len(self.consulta("ano_semestre=2026-2&curso=todos").linhas), 2)
 
     def test_kpis_sem_grafico(self):
-        """FR-072: Artigos, Publicados e Homologados, sem gráfico."""
+        """FR-072: Artigos, Publicados, Homologados e Em Análise (UX-03)."""
         artigo(
             self.tcc_artigo(),
             status=StatusSubmissao.PUBLICADO,
@@ -169,7 +169,7 @@ class TesteArtigos(TesteRelatorios):
         relatorio = self.consulta()
         self.assertEqual(
             [(kpi.rotulo, kpi.valor) for kpi in relatorio.kpis],
-            [("Artigos", 3), ("Publicados", 1), ("Homologados", 1)],
+            [("Artigos", 3), ("Publicados", 1), ("Homologados", 1), ("Em Análise", 1)],
         )
         self.assertIsNone(relatorio.grafico)
 

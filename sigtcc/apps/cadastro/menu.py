@@ -16,6 +16,7 @@ ITENS = [
         "rota": "cadastro:minhas_turmas",
         "perfis": ("aluno",),
         "ordem": 10,
+        "prefixos": ("/turmas/",),  # Meu TCC, Minhas entregas etc. [UX-11]
     },
     # Spec 004: turmas do Professor da Disciplina ou do curso da Secretaria (Q9). Enquanto a rota
     # não existir, o processador de contexto esconde o item. [US-07][FR-010][Q9]

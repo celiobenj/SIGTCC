@@ -5,6 +5,14 @@
 <nav class="drawer" id="menu-lateral" aria-label="Menu principal">
   {% for item in menu_itens %}
     {% ifchanged item.secao %}{% if item.secao %}<div class="dr-sec">{{ item.secao }}</div>{% endif %}{% endifchanged %}
-    <a class="dr-item{% if item.ativo %} ativo{% endif %}" href="{{ item.url }}"{% if item.ativo %} aria-current="page"{% endif %}><span class="ms">{{ item.icone }}</span>{{ item.rotulo }}</a>
+    {% if item.subitens %}
+    <details class="dr-grupo"{% if item.ativo %} open{% endif %}>
+      <summary class="dr-item{% if item.ativo %} ativo{% endif %}"><span class="ms" aria-hidden="true">{{ item.icone }}</span>{{ item.rotulo }}<span class="ms dr-seta" aria-hidden="true">expand_more</span></summary>
+      <a class="dr-subitem{% if item.ativo and request.path == item.url %} ativo{% endif %}" href="{{ item.url }}"{% if request.path == item.url %} aria-current="page"{% endif %}>Todos os relatórios</a>
+      {% for sub in item.subitens %}<a class="dr-subitem{% if sub.ativo %} ativo{% endif %}" href="{{ sub.url }}"{% if sub.ativo %} aria-current="page"{% endif %}>{{ sub.rotulo }}</a>{% endfor %}
+    </details>
+    {% else %}
+    <a class="dr-item{% if item.ativo %} ativo{% endif %}" href="{{ item.url }}"{% if item.ativo %} aria-current="page"{% endif %}><span class="ms" aria-hidden="true">{{ item.icone }}</span>{{ item.rotulo }}</a>
+    {% endif %}
   {% endfor %}
 </nav>

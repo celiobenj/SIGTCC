@@ -74,6 +74,7 @@ def relatorio(request, id):
             "relatorio": pronto,
             "filtros": form.filtros() if pronto else None,
             "linhas": pronto.linhas_prontas() if pronto else [],
+            "linhas_tela": pronto.linhas_tela() if pronto and pronto.grupos_tela else [],
             "totais": pronto.totais_prontos() if pronto else [],
             "exportacoes": [
                 {

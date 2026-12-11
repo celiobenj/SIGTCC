@@ -9,10 +9,25 @@
 <div class="tabela-wrap rel-tabela">
   <table class="tabela">
     <thead>
+      {% if relatorio.grupos_tela %}
+      <tr>{% for grupo in relatorio.grupos_tela %}<th scope="col">{{ grupo.rotulo }}</th>{% endfor %}</tr>
+      {% else %}
       <tr>{% for coluna in relatorio.colunas %}<th scope="col"{% if coluna.numerica %} class="num"{% endif %}{% if coluna.definicao %} title="{{ coluna.definicao }}"{% endif %}>{{ coluna.rotulo }}</th>{% endfor %}</tr>
+      {% endif %}
     </thead>
     <tbody>
-      {% if relatorio.tem_registros %}
+      {% if relatorio.tem_registros and relatorio.grupos_tela %}
+        {% for linha in linhas_tela %}
+          <tr{% if linha.destaque %} class="destaque"{% endif %}>
+            {% for grupo in linha.grupos %}
+              <td class="{% if grupo.principal.url %}link{% else %}texto{% endif %}">
+                {% if grupo.principal.url %}<a href="{{ grupo.principal.url }}" target="_blank" rel="noopener noreferrer">{{ grupo.principal.texto }}</a>{% else %}{{ grupo.principal.texto|palavras_inteiras }}{% endif %}
+                {% for sec in grupo.secundarias %}{% if sec.texto %}<small class="sec">{{ sec.texto|palavras_inteiras }}</small>{% endif %}{% endfor %}
+              </td>
+            {% endfor %}
+          </tr>
+        {% endfor %}
+      {% elif relatorio.tem_registros %}
         {% for linha in linhas %}
           {% with numero=forloop.counter %}
           <tr{% if linha.destaque %} class="destaque"{% endif %}>
@@ -46,7 +61,7 @@
           {% endwith %}
         {% endfor %}
       {% else %}
-        <tr><td colspan="{{ relatorio.colunas|length }}">{{ vazio_us }} {{ vazio_sugestao }}</td></tr>
+        <tr><td colspan="{% if relatorio.grupos_tela %}{{ relatorio.grupos_tela|length }}{% else %}{{ relatorio.colunas|length }}{% endif %}">{{ vazio_us }} {{ vazio_sugestao }}</td></tr>
       {% endif %}
     </tbody>
     {% if relatorio.tem_registros and totais %}

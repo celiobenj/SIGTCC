@@ -8,8 +8,14 @@
 {% endcomment %}
 {% block corpo %}
 <style>
-  @page { size: a4 landscape; margin: 1.5cm; }
-  h1 { text-align: left; margin-bottom: 4pt; }
+  @page {
+    size: a4 landscape;
+    margin: 1.5cm 1.5cm 2cm 1.5cm;
+    @frame rodape { -pdf-frame-content: rodape_pag; bottom: 0.8cm; left: 1.5cm; right: 1.5cm; height: 1cm; }
+  }
+  h1 { text-align: center; font-size: 13pt; margin: 10pt 0 6pt; }
+  table.topo { border-collapse: collapse; }
+  table.topo td { border: 0; font-size: 10pt; text-align: center; }
   h2 { font-size: 11pt; margin: 12pt 0 4pt; }
   p { font-size: 9pt; margin: 0 0 2pt; }
   table { width: 100%; border-collapse: collapse; }
@@ -19,9 +25,11 @@
   tr.destaque td { font-weight: bold; background-color: #fef7e0; }
   tr.total td { font-weight: bold; background-color: #f1f3f4; }
 </style>
-<p><b>Universidade do Estado do Amazonas – Escola Superior de Tecnologia</b></p>
+<div id="rodape_pag" style="text-align:right;font-size:8pt;color:#555555;">Página <pdf:pagenumber/> de <pdf:pagecount/></div>
+{# UX-05: cabeçalho institucional do modelo da Ata Final (logos da UEA e da EST). #}
+{% include "defesa/pdf/_cabecalho.html" %}
 <h1>{{ relatorio.titulo }}</h1>
-{% for rotulo, valor in filtros.aplicados %}<p>{{ rotulo }}: {{ valor }}</p>{% endfor %}
+<p>Filtros: {% for rotulo, valor in filtros.aplicados %}{{ rotulo }}: {{ valor }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
 <p>{{ geracao }}</p>
 {% if relatorio.kpis %}
 <h2>Indicadores</h2>
