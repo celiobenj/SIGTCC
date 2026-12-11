@@ -58,6 +58,11 @@ class TestePdfDosRelatorios(TesteRelatorios):
         self.assertIn("<pdf:pagenumber/>", html)
         self.assertIn("<pdf:pagecount/>", html)
 
+    def test_celulas_quebram_link_longo(self):
+        """Link ou DOI longo quebra dentro da célula, sem passar da borda da tabela."""
+        _, html = self.capturar("artigos", "?curso=todos")
+        self.assertIn("-pdf-word-wrap: CJK", html)
+
     def test_pdf_real_e_csv_sem_cabecalho_institucional(self):
         pdf = self.client.get(
             reverse("relatorios:exportar", args=["producao-tccs", "pdf"]) + "?curso=todos"

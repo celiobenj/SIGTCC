@@ -164,7 +164,9 @@ class TesteArtigos(TesteRelatorios):
             status=StatusSubmissao.PUBLICADO,
             homologacao=Homologacao.HOMOLOGADO,
         )
-        artigo(self.tcc_artigo(), status=StatusSubmissao.SUBMETIDO)
+        artigo(
+            self.tcc_artigo(), status=StatusSubmissao.SUBMETIDO, homologacao=Homologacao.EM_ANALISE
+        )
         self.tcc_artigo()
         relatorio = self.consulta()
         self.assertEqual(

@@ -31,6 +31,11 @@ sem migração e sem biblioteca nova. Suíte com 1972 testes automatizados, incl
 - UX-16 (mobile): tabelas de Minhas entregas, Histórico de Status, Secretarias, Membros externos
   e Acompanhamento viram cartões.
 
+- Ajustes da validação manual: KPI "Em Análise" de Artigos passa a contar o aproveitamento
+  Em Análise; Link ou DOI longo quebra linha no PDF; botões de Pedidos de orientação descem para
+  linha própria no celular; filtros de Defesas em uma linha em 1366x768; abas e links de cartões
+  com 44 px de alvo no celular.
+
 ### Pendentes
 
 - N2-01 a N2-05 (só a alternativa N0/N1 foi implementada).

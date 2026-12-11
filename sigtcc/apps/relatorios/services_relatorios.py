@@ -699,11 +699,8 @@ def artigos(usuario, filtros):
             ),
             Kpi(
                 "Em Análise",
-                sum(
-                    (a.art_homologacao or mensagens.MR14_APROVEITAMENTO_SEM_ANALISE)
-                    == mensagens.MR14_APROVEITAMENTO_SEM_ANALISE
-                    for a in com_artigo
-                ),
+                # Conta o aproveitamento "Em Análise" gravado no artigo (Homologacao.EM_ANALISE).
+                sum(a.art_homologacao == Homologacao.EM_ANALISE for a in com_artigo),
             ),
         ),
         graficos=_graficos_de_artigos(com_artigo),

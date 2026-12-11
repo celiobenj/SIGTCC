@@ -479,7 +479,8 @@ a.bloco:hover { border-color: var(--azul-btn); box-shadow: var(--sombra); }
 .turma-cab h1.h1-painel { font-size: 26px; }
 /* UX-12: filtros das listas de defesa em uma linha, botão nivelado com a base dos campos. */
 .filtros.compactos { margin-bottom: 0; }
-.filtros.compactos .campo { flex: 1 1 160px; }
+.filtros.compactos .campo { flex: 1 1 120px; min-width: 0; }
+.filtros.compactos .campo-acao .btn { white-space: nowrap; }
 .filtros.compactos .campo-acao { flex: 0 0 auto; min-width: 0; }
 .blocos > [hidden] { display: none; }
 /* UX-08: blocos internos do cartão Defesa de Meu TCC. */
@@ -488,3 +489,14 @@ a.bloco:hover { border-color: var(--azul-btn); box-shadow: var(--sombra); }
 .cartao > h3 { margin: 0 0 10px; font-family: var(--fonte-tit); font-size: 16px; font-weight: 600; }
 h3.sec-tit { font-size: 28px; }
 .cor-amarelo { background: #b06000; }
+
+/* Ajustes do parecer da validação manual (hotfix v1.0.1). */
+@media (max-width: 600px) {
+  /* Pedidos e convites de orientação: botões descem para uma linha própria, sem cobrir o texto. */
+  .item { flex-wrap: wrap; }
+  .item .acoes { flex: 1 1 100%; flex-wrap: wrap; justify-content: flex-end; }
+  /* UX-09: alvos de toque de 44 px (menu, abas e links dos cartões de tabela). */
+  .iconbtn { min-width: 44px; min-height: 44px; }
+  .tab, .seg a { height: 44px; }
+  .tabela-cards td a { display: inline-flex; align-items: center; min-height: 44px; }
+}
