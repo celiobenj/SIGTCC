@@ -11,15 +11,15 @@
 {% url 'cadastro:esqueci_senha' as url_esqueci_senha %}
 {% if erro %}
   <div class="alerta erro" role="alert">
-    <span class="ms">error</span>
+    <span class="ms" aria-hidden="true">error</span>
     <span class="texto">{{ erro }}{% if mostrar_primeiro_acesso and url_primeiro_acesso %} <a href="{{ url_primeiro_acesso }}">Primeiro acesso</a>{% endif %}</span>
   </div>
 {% endif %}
 <form method="post" action="{% url 'cadastro:entrar' %}" novalidate>
   {% csrf_token %}
   {{ form.next }}
-  {% include "includes/campo.html" with campo=form.credencial %}
-  {% include "includes/campo.html" with campo=form.senha %}
+  {% include "includes/campo.html" with campo=form.credencial forca_erro=erro %}
+  {% include "includes/campo.html" with campo=form.senha forca_erro=erro %}
   <div class="flex entre">
     <span></span>
     <button type="submit" class="btn pri">Entrar</button>

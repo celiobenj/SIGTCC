@@ -8,7 +8,7 @@
 {% block titulo %}{{ titulo }} · SIGTCC{% endblock %}
 {% block conteudo %}
 <section class="cartao mt16" style="max-width:560px">
-  <header><span class="ms">help</span><h3>{{ titulo }}</h3></header>
+  <header><span class="ms" aria-hidden="true">help</span><h3>{{ titulo }}</h3></header>
   <p>{{ texto }}</p>
   <form method="post" action="{{ url_acao }}" class="flex entre mt16">
     {% csrf_token %}

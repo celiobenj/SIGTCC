@@ -102,6 +102,10 @@ class EnviarLinkForm(FormularioSigtcc):
     link = forms.CharField(
         label="Link",
         required=False,
+        help_text=(
+            "Endereço web público iniciado por https:// (ex.: Google Drive, GitHub), "
+            f"até {LIMITE_LINK_ENTREGA} caracteres"
+        ),
         widget=forms.TextInput(attrs={"maxlength": LIMITE_LINK_ENTREGA}),
     )
 

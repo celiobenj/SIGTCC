@@ -5,13 +5,13 @@
   para a mesma frase não aparecer duas vezes (DF-12-01: regra da senha em Alterar e Redefinir senha).
   [FR-024][FR-003][US-10][US-12][US-38][RBN-CAD-06.3] research A9 e A14
 {% endcomment %}
-<div class="campo{% if campo.errors %} com-erro{% endif %}">
+<div class="campo{% if campo.errors or forca_erro %} com-erro{% endif %}">
   {% if campo.widget_type == "checkbox" %}
-    <label class="check">{{ campo }} {{ campo.label }}</label>
+    <label class="check">{{ campo }} {{ campo.label }}{% if campo.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
   {% else %}
-    <label for="{{ campo.id_for_label }}">{{ campo.label }}</label>
+    <label for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="req" aria-hidden="true">*</span>{% endif %}</label>
     {{ campo }}
   {% endif %}
-  {% if campo.help_text and campo.help_text not in campo.errors %}<div class="dica">{{ campo.help_text }}</div>{% endif %}
-  {% for erro in campo.errors %}<div class="msg-erro" role="alert">{{ erro }}</div>{% endfor %}
+  {% if campo.help_text and campo.help_text not in campo.errors %}<div class="dica" id="{{ campo.id_for_label }}_helptext">{{ campo.help_text }}</div>{% endif %}
+  {% for erro in campo.errors %}<div class="msg-erro" id="{{ campo.id_for_label }}_error" role="alert">{{ erro }}</div>{% endfor %}
 </div>

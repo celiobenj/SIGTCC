@@ -10,7 +10,7 @@
 {% block titulo %}Ocorrências · SIGTCC{% endblock %}
 {% block conteudo %}
 <section class="cartao mt16" style="max-width:760px">
-  <header><span class="ms">report</span><h3>Ocorrências</h3></header>
+  <header><span class="ms" aria-hidden="true">report</span><h3>Ocorrências</h3></header>
   <p class="muted">{{ sessao.def_tcc.tcc_alu.alu.usu_nome }} · {{ sessao.def_tcc.tcc_titulo }} · {{ sessao.def_data|date:"d/m/Y" }}</p>
   <form method="post" novalidate>
     {% csrf_token %}

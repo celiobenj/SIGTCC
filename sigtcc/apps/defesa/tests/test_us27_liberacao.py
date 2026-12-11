@@ -154,7 +154,9 @@ class TesteLiberacaoTcc2(BaseLiberacao):
         self.assertContains(pagina, "Pendentes: <b>" + self.membros[2].usu_nome)
         self.assertContains(pagina, 'class="pendente"', count=1)
         self.assertNotContains(pagina, self.url_liberar)
-        self.assertContains(pagina, 'disabled><span class="ms">verified</span>Liberar Resultado')
+        self.assertContains(
+            pagina, 'disabled><span class="ms" aria-hidden="true">verified</span>Liberar Resultado'
+        )
         self.assertRedirects(
             self.client.get(self.url_liberar), self.url_sessao, fetch_redirect_response=False
         )

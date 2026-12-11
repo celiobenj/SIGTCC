@@ -17,11 +17,11 @@
 <div class="cartao mt16">
   {% if marco.tma_instrucao %}<p>{{ marco.tma_instrucao }}</p>{% endif %}
   <p><span class="chip">{{ status }}</span></p>
-  {% if feedback %}<div class="alerta info" role="status"><span class="ms">feedback</span><span class="texto">{{ feedback }}</span></div>{% endif %}
-  {% if aviso_atraso %}<div class="alerta info" role="status"><span class="ms">schedule</span><span class="texto">{{ aviso_atraso_texto }}</span></div>{% endif %}
+  {% if feedback %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">feedback</span><span class="texto">{{ feedback }}</span></div>{% endif %}
+  {% if aviso_atraso %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">schedule</span><span class="texto">{{ aviso_atraso_texto }}</span></div>{% endif %}
 
   {% if eh_proposta %}
-  <div class="alerta info" role="status"><span class="ms">info</span><span class="texto">Esta entrega é cumprida ao salvar a Proposta</span></div>
+  <div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">Esta entrega é cumprida ao salvar a Proposta</span></div>
   <div class="flex entre mt16">
     <a class="btn txt" href="{% url 'cadastro:minhas_entregas' turma.pk %}">Cancelar</a>
   </div>

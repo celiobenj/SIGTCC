@@ -7,10 +7,10 @@
 {% block titulo %}Acionar suplente · SIGTCC{% endblock %}
 {% block conteudo %}
 <section class="cartao mt16" style="max-width:640px">
-  <header><span class="ms">swap_horiz</span><h3>Acionar suplente</h3></header>
+  <header><span class="ms" aria-hidden="true">swap_horiz</span><h3>Acionar suplente</h3></header>
   <form method="post" novalidate>
     {% csrf_token %}
-    {% for erro in form.non_field_errors %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endfor %}
+    {% for erro in form.non_field_errors %}<div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endfor %}
     <div class="dado"><span>Suplente</span><b>{{ suplente.usu_nome }}</b></div>
     {% include "includes/campo.html" with campo=form.papel_substituido %}
     {% include "includes/campo.html" with campo=form.justificativa %}

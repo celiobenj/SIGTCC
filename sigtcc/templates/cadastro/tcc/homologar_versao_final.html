@@ -13,7 +13,7 @@
 {% block conteudo %}
 <div class="flex entre flex-wrap">
   <h2 class="pg">{{ aluno.alu.usu_nome }}</h2>
-  {% if url_painel %}<a class="btn" href="{{ url_painel }}"><span class="ms">arrow_back</span>Voltar</a>{% endif %}
+  {% if url_painel %}<a class="btn" href="{{ url_painel }}"><span class="ms" aria-hidden="true">arrow_back</span>Voltar</a>{% endif %}
 </div>
 <p class="pg-sub">{{ aluno.alu_matricula }} · {{ turma.tur_identificador }} · {{ turma.tur_descricao }} · <span class="chip">{{ tcc.tcc_status }}</span>{% if arquivada %} · <span class="chip">Arquivada</span>{% endif %}</p>
 <div class="cartao mt16">

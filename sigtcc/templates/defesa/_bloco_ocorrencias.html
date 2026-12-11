@@ -9,10 +9,10 @@
 {% with oc=ouvintes.ocorrencias %}
 {% if oc.pode_ver or oc.pode_editar %}
 <section class="cartao mt16" data-bloco-ocorrencias>
-  <header><span class="ms">report</span><h3>Ocorrências</h3></header>
+  <header><span class="ms" aria-hidden="true">report</span><h3>Ocorrências</h3></header>
   {% if oc.pode_ver %}<p data-texto-ocorrencias>{{ oc.texto|linebreaksbr }}</p>{% endif %}
   {% if oc.pode_editar %}
-  <div class="flex mt16"><a class="btn" href="{% url 'defesa:ocorrencias' sessao.pk %}"><span class="ms">edit_note</span>Ocorrências</a></div>
+  <div class="flex mt16"><a class="btn" href="{% url 'defesa:ocorrencias' sessao.pk %}"><span class="ms" aria-hidden="true">edit_note</span>Ocorrências</a></div>
   {% endif %}
 </section>
 {% endif %}

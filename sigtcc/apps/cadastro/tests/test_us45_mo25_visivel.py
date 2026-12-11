@@ -17,7 +17,8 @@ from sigtcc.apps.cadastro.tests.apoio_orientacao import criar_externo
 from sigtcc.apps.cadastro.tests.test_us45_coorientadores import CoorientadoresTestBase
 
 MO25_MARCADA = (
-    '<div class="alerta info" role="status" data-mensagem><span class="ms">info</span>'
+    '<div class="alerta info" role="status" data-mensagem>'
+    '<span class="ms" aria-hidden="true">info</span>'
     f'<span class="texto">{mensagens.MO25_EXTERNO_REAPROVEITADO}</span></div>'
 )
 

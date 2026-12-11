@@ -9,12 +9,12 @@
 {% block cabecalho %}Ativar conta{% endblock %}
 {% block conteudo %}
 {% if sucesso %}
-  <div class="alerta sucesso" role="status"><span class="ms">mark_email_read</span><span class="texto">{{ sucesso }}</span></div>
+  <div class="alerta sucesso" role="status"><span class="ms" aria-hidden="true">mark_email_read</span><span class="texto">{{ sucesso }}</span></div>
 {% elif orientacao %}
-  <div class="alerta aviso" role="alert"><span class="ms">info</span><span class="texto">{{ orientacao }}</span></div>
+  <div class="alerta aviso" role="alert"><span class="ms" aria-hidden="true">info</span><span class="texto">{{ orientacao }}</span></div>
 {% else %}
-  <div class="alerta aviso" role="alert"><span class="ms">schedule</span><span class="texto">Este link de ativação venceu</span></div>
-  {% if erro %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
+  <div class="alerta aviso" role="alert"><span class="ms" aria-hidden="true">schedule</span><span class="texto">Este link de ativação venceu</span></div>
+  {% if erro %}<div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
 {% endif %}
 {% if concluido %}
   <div class="links">

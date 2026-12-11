@@ -7,11 +7,11 @@
 {% block conteudo %}
 <div class="flex entre flex-wrap">
   <h2 class="pg">Importar arquivo (CSV/XLSX)</h2>
-  <a class="btn txt" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms">arrow_back</span>{{ turma.tur_identificador }}</a>
+  <a class="btn txt" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms" aria-hidden="true">arrow_back</span>{{ turma.tur_identificador }}</a>
 </div>
 <div class="cartao mt16">
-  {% if erro %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
-  <p><a href="{% url 'cadastro:modelo_importacao' %}"><span class="ms">download</span>Baixar o modelo de importação</a></p>
+  {% if erro %}<div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
+  <p><a href="{% url 'cadastro:modelo_importacao' %}"><span class="ms" aria-hidden="true">download</span>Baixar o modelo de importação</a></p>
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     {% include "includes/campo.html" with campo=form.arquivo %}

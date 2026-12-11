@@ -21,17 +21,57 @@
       .catch(function () {});
   }
 
-  // Botão da barra superior abre e fecha o menu lateral.
+  // Botão da barra superior abre e fecha o menu lateral. Em telas estreitas (até 900 px) o menu
+  // começa recolhido, recolhe ao redimensionar, e fecha com Escape ou clique no fundo escurecido
+  // (UX-10). Só interface.
   function ligarMenuLateral() {
     var botao = document.querySelector("[data-alternar-menu]");
     var gaveta = document.getElementById("menu-lateral");
     if (!botao || !gaveta) return;
-    // Em telas estreitas o menu começa recolhido.
-    if (window.matchMedia("(max-width: 900px)").matches) gaveta.classList.add("oculto");
-    botao.setAttribute("aria-expanded", String(!gaveta.classList.contains("oculto")));
-    botao.addEventListener("click", function () {
-      var oculto = gaveta.classList.toggle("oculto");
+    var estreita = window.matchMedia("(max-width: 900px)");
+    var fundo = document.createElement("div");
+    fundo.className = "drawer-backdrop";
+    fundo.hidden = true;
+    gaveta.parentNode.insertBefore(fundo, gaveta.nextSibling);
+
+    function atualizar() {
+      var oculto = gaveta.classList.contains("oculto");
       botao.setAttribute("aria-expanded", String(!oculto));
+      fundo.hidden = oculto || !estreita.matches;
+    }
+    function fechar(devolverFoco) {
+      gaveta.classList.add("oculto");
+      atualizar();
+      if (devolverFoco) botao.focus();
+    }
+
+    if (estreita.matches) gaveta.classList.add("oculto");
+    atualizar();
+    botao.addEventListener("click", function () {
+      gaveta.classList.toggle("oculto");
+      atualizar();
+    });
+    fundo.addEventListener("click", function () {
+      fechar(true);
+    });
+    document.addEventListener("keydown", function (evento) {
+      if (evento.key === "Escape" && estreita.matches && !gaveta.classList.contains("oculto")) {
+        fechar(true);
+      }
+    });
+    var aoMudar = function (evento) {
+      if (evento.matches) gaveta.classList.add("oculto");
+      else gaveta.classList.remove("oculto");
+      atualizar();
+    };
+    if (estreita.addEventListener) estreita.addEventListener("change", aoMudar);
+    else if (estreita.addListener) estreita.addListener(aoMudar);
+  }
+
+  // UX-07: campo marcado com erro no servidor (.com-erro) também recebe aria-invalid.
+  function marcarCamposInvalidos() {
+    document.querySelectorAll(".campo.com-erro input, .campo.com-erro select, .campo.com-erro textarea").forEach(function (campo) {
+      if (!campo.hasAttribute("aria-invalid")) campo.setAttribute("aria-invalid", "true");
     });
   }
 
@@ -108,9 +148,38 @@
     });
   }
 
+  // UX-15: filtro rápido dos blocos de alunos da turma (nome, matrícula e Status do TCC). Só
+  // apresentação: o servidor já enviou todos os alunos.
+  function ligarFiltroAlunos() {
+    var barra = document.querySelector("[data-filtro-alunos]");
+    if (!barra) return;
+    var blocos = Array.prototype.slice.call(document.querySelectorAll("[data-aluno]"));
+    var busca = barra.querySelector("[data-busca-aluno]");
+    var status = barra.querySelector("[data-status-aluno]");
+    var contador = barra.querySelector("[data-contador-alunos]");
+    barra.hidden = false;
+    function aplicar() {
+      var termo = busca.value.trim().toLowerCase();
+      var mostrados = 0;
+      blocos.forEach(function (bloco) {
+        var ok =
+          (!termo || bloco.getAttribute("data-busca").indexOf(termo) !== -1) &&
+          (!status.value || bloco.getAttribute("data-status") === status.value);
+        bloco.hidden = !ok;
+        if (ok) mostrados += 1;
+      });
+      contador.textContent = "Mostrando " + mostrados + " de " + blocos.length + " alunos";
+    }
+    busca.addEventListener("input", aplicar);
+    status.addEventListener("change", aplicar);
+    aplicar();
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     ativarIcones();
     ligarMenuLateral();
+    ligarFiltroAlunos();
+    marcarCamposInvalidos();
     ligarAvisos();
     ligarCursoCoordenado();
     ligarEnvioUnico();

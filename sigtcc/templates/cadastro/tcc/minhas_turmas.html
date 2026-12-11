@@ -13,13 +13,13 @@
   <h2 class="pg">{% if arquivadas %}Turmas arquivadas{% else %}Turmas{% endif %}</h2>
   <div class="flex flex-wrap">
     {% if arquivadas %}
-    <a class="btn txt" href="{% url 'cadastro:minhas_turmas' %}"><span class="ms">groups</span>Turmas</a>
+    <a class="btn txt" href="{% url 'cadastro:minhas_turmas' %}"><span class="ms" aria-hidden="true">groups</span>Turmas</a>
     {% else %}
-    <a class="btn txt" href="{% url 'cadastro:minhas_turmas_arquivadas' %}"><span class="ms">inventory_2</span>Turmas arquivadas</a>
+    <a class="btn txt" href="{% url 'cadastro:minhas_turmas_arquivadas' %}"><span class="ms" aria-hidden="true">inventory_2</span>Turmas arquivadas</a>
     {% endif %}
   </div>
 </div>
-{% if arquivadas %}<div class="alerta info" role="status"><span class="ms">info</span><span class="texto">Turma arquivada: só para consulta.</span></div>{% endif %}
+{% if arquivadas %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">Turma arquivada: só para consulta.</span></div>{% endif %}
 <div class="mt16">
 {% if turmas %}
   <div class="grade">
@@ -29,7 +29,7 @@
     {% endfor %}
   </div>
 {% else %}
-  <div class="vazio"><span class="ms">groups</span>Nenhuma turma.</div>
+  <div class="vazio"><span class="ms" aria-hidden="true">groups</span>Nenhuma turma.</div>
 {% endif %}
 </div>
 {% endblock %}

@@ -11,18 +11,18 @@
   {% if pagina.object_list %}
   <form method="post" action="{% url 'cadastro:marcar_lidas' %}">
     {% csrf_token %}
-    <button type="submit" class="btn txt"><span class="ms">done_all</span>Marcar como lidas</button>
+    <button type="submit" class="btn txt"><span class="ms" aria-hidden="true">done_all</span>Marcar como lidas</button>
   </form>
   {% endif %}
 </div>
 <div class="cartao mt16">
   {% for notificacao in pagina %}
     <a class="item{% if not notificacao.not_lida %} nova{% endif %}" href="{% url 'cadastro:abrir_notificacao' notificacao.pk %}" data-notificacao>
-      <span class="ms">{% if notificacao.not_lida %}drafts{% else %}mail{% endif %}</span>
+      <span class="ms" aria-hidden="true">{% if notificacao.not_lida %}drafts{% else %}mail{% endif %}</span>
       <span class="corpo">{{ notificacao.not_mensagem }}<small>{{ notificacao.not_data_hora|date:"d/m/Y H:i" }}</small></span>
     </a>
   {% empty %}
-    <div class="vazio"><span class="ms">notifications_off</span>Você não tem notificações</div>
+    <div class="vazio"><span class="ms" aria-hidden="true">notifications_off</span>Você não tem notificações</div>
   {% endfor %}
 </div>
 {% if pagina.has_other_pages %}

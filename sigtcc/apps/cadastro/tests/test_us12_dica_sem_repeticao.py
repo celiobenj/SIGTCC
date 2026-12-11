@@ -19,8 +19,6 @@ from sigtcc.apps.cadastro.tests.apoio_acesso import (
     criar_docente_ativo,
 )
 
-DICA = f'<div class="dica">{mensagens.REGRA_SENHA}</div>'
-
 
 class TesteDicaDaSenhaSemRepeticao(TesteAcesso):
     """Regressão do DF-12-01 nas duas telas. [US-12][FR-012][FR-014]"""
@@ -34,8 +32,8 @@ class TesteDicaDaSenhaSemRepeticao(TesteAcesso):
         dados = {"senha_atual": SENHA, "nova_senha": "12345678", "confirmacao": "12345678"}
         resposta = self.client.post(reverse("cadastro:alterar_senha"), dados)
         self.assertContains(resposta, mensagens.REGRA_SENHA, count=1)
-        self.assertContains(resposta, '<div class="msg-erro" role="alert">')
-        self.assertNotContains(resposta, DICA, html=True)
+        self.assertContains(resposta, 'role="alert">')
+        self.assertNotContains(resposta, 'class="dica"')
 
     def test_redefinir_senha_invalida_mostra_a_regra_uma_vez(self):
         with self.captureOnCommitCallbacks(execute=True):
@@ -44,12 +42,12 @@ class TesteDicaDaSenhaSemRepeticao(TesteAcesso):
         dados = {"senha": "abcdefgh", "confirmacao": "abcdefgh"}
         resposta = self.client.post(reverse("cadastro:nova_senha"), dados)
         self.assertContains(resposta, mensagens.REGRA_SENHA, count=1)
-        self.assertNotContains(resposta, DICA, html=True)
+        self.assertNotContains(resposta, 'class="dica"')
 
     def test_sem_erro_a_dica_continua(self):
         self.client.force_login(self.usuario)
         resposta = self.client.get(reverse("cadastro:alterar_senha"))
-        self.assertContains(resposta, DICA, html=True)
+        self.assertContains(resposta, mensagens.REGRA_SENHA, count=1)
 
 
 class _FormDeDica(forms.Form):
@@ -70,7 +68,7 @@ class TesteParcialDeCampo(SimpleTestCase):
 
     def test_erro_diferente_mantem_a_dica(self):
         html = self.renderizar({"nome": ""})
-        self.assertIn('<div class="dica">Dica do campo</div>', html)
+        self.assertIn(">Dica do campo</div>", html)
         self.assertIn('class="msg-erro"', html)
 
     def test_erro_igual_a_dica_esconde_a_dica(self):

@@ -119,10 +119,12 @@ class PrimeiroAcessoAlunoForm(FormularioPrimeiroErro):
 
     matricula = forms.CharField(
         label="Matrícula",
+        help_text="10 dígitos numéricos, sem pontos ou espaços",
         widget=forms.TextInput(attrs={"inputmode": "numeric", "maxlength": 10}),
     )
     email = forms.CharField(
         label="E-mail Institucional",
+        help_text="Informe seu e-mail institucional (ex.: nome@uea.edu.br)",
         widget=forms.EmailInput(attrs={"maxlength": 100, "autocomplete": "email"}),
     )
 
@@ -164,6 +166,7 @@ class PrimeiroAcessoEmailForm(FormularioPrimeiroErro):
 
     email = forms.CharField(
         label="E-mail",
+        help_text="Você receberá um link válido por 24 horas se o e-mail estiver cadastrado.",
         widget=forms.EmailInput(attrs={"maxlength": 100, "autocomplete": "email"}),
     )
 
@@ -265,6 +268,7 @@ class EsqueciSenhaForm(FormularioPrimeiroErro):
 
     email = forms.CharField(
         label="E-mail cadastrado",
+        help_text="Você receberá um link válido por 24 horas se o e-mail estiver cadastrado.",
         widget=forms.EmailInput(attrs={"maxlength": 100, "autocomplete": "email"}),
     )
 
