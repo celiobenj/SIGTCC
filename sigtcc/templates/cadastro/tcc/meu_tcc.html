@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static defesa_tags %}
 {% comment %}
   Aba Meu TCC: seção Proposta (Título, Subtítulo, Resumo, Modalidade, Link), a etiqueta do Status
   (somente leitura) e, depois da Proposta salva, Área de Interesse e Palavras-Chave. Com o Status
@@ -31,10 +31,10 @@
 </div>
 {% include "cadastro/tcc/_abas_aluno.html" with ativa="meu_tcc" %}
 <div class="mt16">
-  <a class="btn txt" href="{% url 'cadastro:historico_status_aluno' turma.pk %}"><span class="ms">history</span>Histórico do Status do TCC</a>
+  <a class="btn txt" href="{% url 'cadastro:historico_status_aluno' turma.pk %}"><span class="ms" aria-hidden="true">history</span>Histórico do Status do TCC</a>
 </div>
 {% if arquivada %}
-<div class="alerta info" role="status"><span class="ms">info</span><span class="texto">Esta turma está arquivada e só pode ser consultada.</span></div>
+<div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">Esta turma está arquivada e só pode ser consultada.</span></div>
 {% endif %}
 
 <div class="cartao mt16">
@@ -74,25 +74,42 @@
 {% include "cadastro/tcc/_secao_atas.html" %}
 {% if publicacao %}{% url 'cadastro:salvar_publicacao_aluno' turma.pk as url_publicacao %}{% include "cadastro/tcc/_secao_publicacao.html" with pub=publicacao url_acao=url_publicacao %}{% endif %}
 
-{% include "defesa/_resultado_aluno.html" with resultado=resultado_defesa %}
-{% include "defesa/_documentos_aluno.html" with documentos=documentos_defesa %}
+{# UX-08: um único cartão "Defesa", com a sessão agendada, o Resultado e os Documentos da defesa como blocos internos (sem repetir o parecer nem a Data Limite). #}
+{% if sessao_defesa or resultado_defesa or documentos_defesa or versao_final %}
+<section class="cartao mt16" id="defesa">
+  <h3>Defesa</h3>
+  {% if sessao_defesa %}
+  <div class="bloco-defesa" data-sessao-defesa>
+    <h4>Sessão agendada</h4>
+    <div class="dado"><span>Data</span><b>{{ sessao_defesa.def_data|date:"d/m/Y" }}</b></div>
+    <div class="dado"><span>Horário</span><b>{{ sessao_defesa|horario }}</b></div>
+    <div class="dado"><span>{% if sessao_defesa.def_formato == "Presencial" %}Local{% else %}Link da Videochamada{% endif %}</span><b>{{ sessao_defesa|lugar|link_se_url }}</b></div>
+    <div class="dado"><span>Status</span><b><span class="chip {{ sessao_defesa.def_status|cor_status_sessao }}">{{ sessao_defesa.def_status }}</span></b></div>
+    <div class="flex mt16"><a class="btn txt" href="{% url 'defesa:sessao' sessao_defesa.pk %}"><span class="ms" aria-hidden="true">event</span>Ver sessão de defesa</a></div>
+  </div>
+  {% endif %}
+  {% include "defesa/_resultado_aluno.html" with resultado=resultado_defesa %}
+  {% include "defesa/_documentos_aluno.html" with documentos=documentos_defesa %}
+  {% if versao_final %}
+  <div class="bloco-defesa">
+    {% if not resultado_defesa %}<p>Parecer: {% if versao_final.parecer %}{{ versao_final.parecer }}{% else %}{{ versao_final_pendente }}{% endif %}</p>{% endif %}
+    {% if not resultado_defesa.data_limite %}<p>Data Limite da Versão Final: {{ versao_final.marco.tma_data_limite|date:"d/m/Y H:i" }}</p>{% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endif %}
 
 {% if versao_final %}
 {% with vf=versao_final %}
-<div class="cartao mt16">
-  <h3>Defesa</h3>
-  <p>Parecer: {% if vf.parecer %}{{ vf.parecer }}{% else %}{{ versao_final_pendente }}{% endif %}</p>
-  <p>Data Limite da Versão Final: {{ vf.marco.tma_data_limite|date:"d/m/Y H:i" }}</p>
-</div>
 <div class="cartao mt16">
   <h3>Versão final</h3>
   {% if vf.resultado_pendente %}
   <p>{{ versao_final_pendente }}</p>
   {% else %}
   <p><span class="chip">{{ vf.status }}</span></p>
-  {% if vf.feedback %}<div class="alerta info" role="status"><span class="ms">feedback</span><span class="texto">{{ vf.feedback }}</span></div>{% endif %}
+  {% if vf.feedback %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">feedback</span><span class="texto">{{ vf.feedback }}</span></div>{% endif %}
   {% if vf.pode_enviar %}
-  {% if vf.aviso_atraso %}<div class="alerta info" role="status"><span class="ms">schedule</span><span class="texto">{{ versao_final_atraso }}</span></div>{% endif %}
+  {% if vf.aviso_atraso %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">schedule</span><span class="texto">{{ versao_final_atraso }}</span></div>{% endif %}
   <form method="post" action="{% url 'cadastro:entrega_enviar' turma.pk vf.marco.pk %}" novalidate>
     {% csrf_token %}
     {% include "includes/campo.html" with campo=form_versao_final.link %}

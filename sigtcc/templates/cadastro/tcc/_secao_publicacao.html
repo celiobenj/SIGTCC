@@ -6,7 +6,7 @@
   [US-46][RBN-CAD-12.1][RBN-CAD-12.3][FR-034][FR-035][D10]
 {% endcomment %}
 <section id="publicacao">
-  {% if not sem_titulo %}<div class="sec-tit c-azul">Publicação do artigo <span class="chip azul">{{ pub.etiqueta }}</span></div>{% endif %}
+  {% if not sem_titulo %}<h3 class="sec-tit c-azul">Publicação do artigo <span class="chip azul">{{ pub.etiqueta }}</span></h3>{% endif %}
   {% if pub.pode_salvar %}
   <form method="post" action="{{ url_acao }}" novalidate>
     {% csrf_token %}
