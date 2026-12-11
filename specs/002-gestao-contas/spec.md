@@ -1224,3 +1224,10 @@ colchetes na tabela).
 - **Dependências**: specs 001, 003 e 004 implementadas. Turmas (spec 004), orientações,
   coorientações, convites e sessões de defesa são lidos nas tabelas da spec 001, mesmo antes de as
   features donas terem telas.
+
+## Atualização de interface – hotfix v1.0.1 (11/12/2026)
+
+Relatório de usabilidade `docs/ux/relatorio_usabilidade_2026-12-11.md`. Só apresentação: regras, permissões, fluxos e mensagens literais continuam os mesmos; a exportação (PDF, CSV e XLSX) mantém todas as colunas.
+
+- **Tabelas (UX-01, UX-02):** Docentes passa a mostrar "Nome e E-mail Institucional", "Curso de Lotação e Titulação", Papéis, Status da Conta, Orientandos (TCC 1 / TCC 2) e as ações; Membros externos mostra "Nome Completo e E-mail" (N1, US-05 passo 2), Titulação, Instituição de Origem e Acesso, este com o selo e a validade ("até DD/MM/AAAA") empilhados.
+- **Formulários (UX-07, UX-14):** campos obrigatórios com `*`, dicas e erros ligados ao campo por `aria-describedby`.

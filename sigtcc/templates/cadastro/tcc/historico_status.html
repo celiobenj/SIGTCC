@@ -12,7 +12,7 @@
 {% block conteudo %}
 <div class="flex entre flex-wrap">
   <h2 class="pg">Histórico do Status do TCC</h2>
-  {% if url_voltar %}<a class="btn" href="{{ url_voltar }}"><span class="ms">close</span>Fechar</a>{% endif %}
+  {% if url_voltar %}<a class="btn" href="{{ url_voltar }}"><span class="ms" aria-hidden="true">close</span>Fechar</a>{% endif %}
 </div>
 <p class="pg-sub">{{ tcc.tcc_alu.alu.usu_nome }} · {{ turma.tur_identificador }} · {{ turma.tur_descricao }}</p>
 
@@ -29,7 +29,7 @@
   <h3>Linha do tempo</h3>
   {% if historico %}
   <div class="tabela-wrap mt16">
-    <table class="tabela">
+    <table class="tabela tabela-cards">
       <thead>
         <tr>
           <th>Status anterior</th>
@@ -42,18 +42,18 @@
       <tbody>
         {% for linha in historico %}
         <tr>
-          <td>{{ linha.hst_status_anterior|default:"—" }}</td>
-          <td>{{ linha.hst_status_novo }}</td>
-          <td class="nw">{{ linha.hst_data_hora|date:"d/m/Y H:i" }}</td>
-          <td class="texto">{{ linha.hst_usu.usu_nome }}</td>
-          <td>{{ linha.hst_gatilho }}</td>
+          <td data-label="Status anterior">{{ linha.hst_status_anterior|default:"—" }}</td>
+          <td data-label="Novo status">{{ linha.hst_status_novo }}</td>
+          <td class="nw" data-label="Data e hora">{{ linha.hst_data_hora|date:"d/m/Y H:i" }}</td>
+          <td class="texto" data-label="Responsável">{{ linha.hst_usu.usu_nome }}</td>
+          <td data-label="Gatilho">{{ linha.hst_gatilho }}</td>
         </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
   {% else %}
-  <div class="vazio mt16"><span class="ms">history</span>Nenhuma mudança de Status registrada.</div>
+  <div class="vazio mt16"><span class="ms" aria-hidden="true">history</span>Nenhuma mudança de Status registrada.</div>
   {% endif %}
 </div>
 {% endblock %}

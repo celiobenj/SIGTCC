@@ -17,13 +17,13 @@
 <h2 class="pg">Orientações</h2>
 
 {% if aviso %}
-<div class="alerta info" role="status"><span class="ms">info</span><span class="texto">{{ aviso }}{% if aviso_data %} · {{ aviso_data|date:"d/m/Y H:i" }}{% endif %}</span></div>
+<div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">{{ aviso }}{% if aviso_data %} · {{ aviso_data|date:"d/m/Y H:i" }}{% endif %}</span></div>
 {% endif %}
 
 <div class="sec-tit c-azul">Pedidos de orientação</div>
 {# Alerta de 5 ou mais orientandos antes do aceite (MO-28; spec 006 FR-054; Q-162). [US-18][RBN-CAD-11.3] #}
 {% if alerta_orientandos %}
-<div class="alerta aviso" role="status"><span class="ms">warning</span><span class="texto">{{ alerta_orientandos }}</span></div>
+<div class="alerta aviso" role="status"><span class="ms" aria-hidden="true">warning</span><span class="texto">{{ alerta_orientandos }}</span></div>
 {% endif %}
 {% for p in pedidos %}
 <div class="item{% if destaque == p.sol.pk %} destaque{% endif %}" id="solicitacao-{{ p.sol.pk }}">
@@ -65,22 +65,25 @@
   <table class="tabela larga">
     <thead>
       <tr>
-        <th>Nome do Aluno</th><th>Curso</th><th>Turma</th><th>Título</th><th>Modalidade</th><th>Papel</th><th>Status do TCC</th><th>Status de envio das entregas</th><th>Atas e ações</th>
+        <th>Aluno e Papel</th><th>Turma e Curso</th><th>Título e Modalidade</th><th>Status do TCC e entregas</th><th>Atas e ações</th>
       </tr>
     </thead>
     <tbody>
       {% for o in orientandos %}
       <tr>
-        <td class="texto">{{ o.aluno }}</td>
-        <td class="texto">{{ o.curso }}</td>
-        <td class="nw">{{ o.turma.tur_descricao }} · {{ o.turma.tur_identificador }}{% if o.arquivada %}<br><span class="chip">Arquivada</span>{% endif %}</td>
-        <td class="texto">{% if o.titulo %}{{ o.titulo }}{% else %}<span class="muted">Sem Proposta</span>{% endif %}</td>
-        <td>{{ o.tcc.tcc_modalidade|default:"—" }}</td>
-        <td>{{ o.papel }}</td>
-        <td><span class="chip {{ o.tcc.tcc_status|cor_status_tcc }}">{{ o.tcc.tcc_status }}</span></td>
-        <td><small>{% for titulo, status in o.entregas %}{{ titulo }}: {{ status }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</small></td>
+        <td class="texto">{{ o.aluno }}<small class="sec">{{ o.papel }}</small></td>
+        <td class="texto">{{ o.turma.tur_descricao }} · {{ o.turma.tur_identificador }}{% if o.arquivada %} <span class="chip">Arquivada</span>{% endif %}<small class="sec">{{ o.curso }}</small></td>
+        <td class="texto">{% if o.titulo %}{{ o.titulo }}{% else %}<span class="muted">Sem Proposta</span>{% endif %}<small class="sec">{{ o.tcc.tcc_modalidade|default:"—" }}</small></td>
         <td>
-          <div class="acoes">
+          <div class="status-stack">
+            <span class="chip {{ o.tcc.tcc_status|cor_status_tcc }}">{{ o.tcc.tcc_status }}</span>
+            <details class="entregas-det"><summary>Entregas ({{ o.entregas|length }})</summary>
+              <small>{% for titulo, status in o.entregas %}{{ titulo }}: {{ status }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}</small>
+            </details>
+          </div>
+        </td>
+        <td>
+          <div class="acoes compactas">
             <a class="btn txt" href="{% url 'cadastro:atas_orientando' o.tcc.pk %}">Atas ({{ o.n_atas }})</a>
             {% if o.pode_registrar_ata %}<a class="btn txt" href="{% url 'cadastro:registrar_ata_docente' o.tcc.pk %}">Registrar ata</a>{% endif %}
             {% if o.pode_historico %}<a class="btn txt" href="{% url 'cadastro:historico_orientando' o.tcc.pk %}">Histórico</a>{% endif %}
@@ -90,7 +93,7 @@
             {% elif o.apto == "sem_entrega_cadastrada" %}<button type="button" class="btn" disabled title="{{ texto_sem_entrega }}">Apto para Defesa</button><small class="muted">{{ texto_sem_entrega }}</small>
             {% endif %}
             {% if o.apto_etiqueta %}<span class="chip verde">Apto para Defesa</span>{% endif %}
-            {% if o.tcc.pk in agendaveis %}<a class="btn pri" href="{% url 'defesa:agendar' %}?tcc={{ o.tcc.pk }}&amp;de=orientacoes"><span class="ms">event</span>Agendar defesa</a>{% endif %}
+            {% if o.tcc.pk in agendaveis %}<a class="btn pri" href="{% url 'defesa:agendar' %}?tcc={{ o.tcc.pk }}&amp;de=orientacoes"><span class="ms" aria-hidden="true">event</span>Agendar defesa</a>{% endif %}
             {% if o.correcoes == "disponivel" %}<a class="btn pri" href="{% url 'cadastro:correcoes_conferidas' o.tcc.pk %}">Correções Conferidas</a>
             {% endif %}
             {% if o.correcoes_etiqueta %}<span class="chip verde">{{ o.correcoes_etiqueta }}</span>{% endif %}

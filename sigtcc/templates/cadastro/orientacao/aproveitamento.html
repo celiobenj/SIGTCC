@@ -40,9 +40,9 @@
         <td><span class="chip {{ l.artigo.art_homologacao|cor_homologacao }}">{{ l.artigo.art_homologacao|default:"—" }}</span></td>
         <td>
           <div class="acoes">
-            {% if l.pode_homologar %}<form method="post" action="{% url 'cadastro:homologar_artigo' l.tcc.pk %}?curso={{ curso }}">{% csrf_token %}<button type="submit" class="btn pri">Homologar</button></form>{% endif %}
-            {% if l.pode_recusar %}<form method="post" action="{% url 'cadastro:recusar_artigo' l.tcc.pk %}?curso={{ curso }}">{% csrf_token %}<button type="submit" class="btn perigo">Recusar</button></form>
-            {% elif l.recusa_bloqueada %}<button type="button" class="btn perigo" disabled>Recusar</button>{% endif %}
+            {% if l.pode_homologar %}<form method="post" action="{% url 'cadastro:homologar_artigo' l.tcc.pk %}?curso={{ curso }}">{% csrf_token %}<button type="submit" class="btn pri sm">Homologar</button></form>{% endif %}
+            {% if l.pode_recusar %}<form method="post" action="{% url 'cadastro:recusar_artigo' l.tcc.pk %}?curso={{ curso }}">{% csrf_token %}<button type="submit" class="btn perigo sm">Recusar</button></form>
+            {% elif l.recusa_bloqueada %}<button type="button" class="btn perigo sm" disabled>Recusar</button>{% endif %}
           </div>
         </td>
       </tr>
@@ -51,6 +51,6 @@
   </table>
 </div>
 {% else %}
-<div class="vazio"><span class="ms">article</span>Nenhum artigo Aceito ou Publicado.</div>
+<div class="vazio"><span class="ms" aria-hidden="true">article</span>Nenhum artigo Aceito ou Publicado.</div>
 {% endif %}
 {% endblock %}

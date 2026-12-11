@@ -15,14 +15,14 @@
 <p class="pg-sub">{{ turma.tur_identificador }} · {{ marco.tma_tipo }} · Data Limite {{ marco.tma_data_limite|date:"d/m/Y H:i" }}{% if arquivada %} · <span class="chip">Arquivada</span>{% endif %}</p>
 {% if marco.tma_instrucao %}<div class="cartao mt16"><p>{{ marco.tma_instrucao }}</p></div>{% endif %}
 <div class="tabela-wrap mt16">
-  <table class="tabela">
+  <table class="tabela tabela-cards">
     <thead><tr><th>Aluno</th><th>Status de envio</th><th>{% if eh_proposta %}Proposta{% else %}Link{% endif %}</th></tr></thead>
     <tbody>
       {% for linha in linhas %}
       <tr>
-        <td class="texto">{{ linha.aluno.alu.usu_nome }}<br><span class="dica">{{ linha.aluno.alu_matricula }}</span></td>
-        <td><span class="chip">{{ linha.status }}</span></td>
-        <td>
+        <td class="texto" data-label="Aluno">{{ linha.aluno.alu.usu_nome }}<br><span class="dica">{{ linha.aluno.alu_matricula }}</span></td>
+        <td data-label="Status de envio"><span class="chip">{{ linha.status }}</span></td>
+        <td data-label="{% if eh_proposta %}Proposta{% else %}Link{% endif %}">
           {% if eh_proposta %}
             {% if linha.proposta_salva %}
             <details>

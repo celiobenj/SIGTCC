@@ -132,7 +132,7 @@ class AproveitamentoTest(TesteTurmas):
         self.decidir("homologar_artigo", self.tcc_ec)
         liberar_resultado(self.tcc_ec, self.professor, novo_status=StatusTCC.EM_ANDAMENTO)
         resposta = self.tela()
-        self.assertContains(resposta, 'class="btn perigo" disabled>Recusar')
+        self.assertContains(resposta, 'class="btn perigo sm" disabled>Recusar')
         resposta = self.decidir("recusar_artigo", self.tcc_ec)
         self.assertContains(resposta, mensagens.MO21_RESULTADO_LIBERADO)
         self.assertEqual(self.artigo(self.tcc_ec).art_homologacao, Homologacao.HOMOLOGADO)
