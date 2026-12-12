@@ -9,9 +9,9 @@
 {% block conteudo %}
 <div class="flex entre flex-wrap">
   <h2 class="pg">Meu perfil</h2>
-  <a class="btn" href="{% url 'cadastro:alterar_senha' %}"><span class="ms">key</span>Alterar senha</a>
+  <a class="btn" href="{% url 'cadastro:alterar_senha' %}"><span class="ms" aria-hidden="true">key</span>Alterar senha</a>
 </div>
-{% if erro %}<div class="alerta erro mt16" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
+{% if erro %}<div class="alerta erro mt16" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
 <div class="cartao mt16">
   {% for rotulo, valor in dados %}<div class="dado"><span>{{ rotulo }}</span><b>{{ valor|default:"—" }}</b></div>{% endfor %}
 </div>

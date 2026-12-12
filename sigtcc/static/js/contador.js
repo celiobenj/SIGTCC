@@ -26,6 +26,10 @@
     saida.className = "dica contador";
     saida.setAttribute("aria-live", "polite");
     campo.insertAdjacentElement("afterend", saida);
+    // UX-14: com o contador ativo, a dica fixa "Até N caracteres" seria repetição; sem JavaScript
+    // ela continua visível.
+    var dicaFixa = document.getElementById((campo.id || "") + "_helptext");
+    if (dicaFixa && /caracteres/i.test(dicaFixa.textContent)) dicaFixa.hidden = true;
     var aviso = null;
     // O mesmo texto já veio do servidor (campo.html, .msg-erro)? Então não repete o aviso.
     var doServidor = Array.prototype.some.call(

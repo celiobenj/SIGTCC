@@ -4,6 +4,46 @@ Histórico de alterações do SIGTCC por baseline (PGCS 7.3). Versões no padrã
 
 ## [Não lançado]
 
+## [v1.0.1] - 11/12/2026 - Hotfix de usabilidade
+
+Correções do relatório de usabilidade de 11/12/2026 (`docs/ux/`), sem mudança de regra de negócio,
+sem migração e sem biblioteca nova. Suíte com 1972 testes automatizados, incluindo os novos de UX.
+
+### Corrigido
+
+- UX-01 (Orientandos, Docentes, Minhas bancas, Membros externos, Relatório Artigos): colunas
+  fundidas na tela; as exportações mantêm as colunas separadas.
+- UX-02 (tabelas em geral): sem rolagem horizontal em 1366x768, ações compactas, entregas em lista
+  expansível.
+- UX-03 (relatórios): KPIs e gráficos SVG variados por relatório; pizza no Histórico NUCOMP.
+- UX-04 (relatórios): lista de relatórios vira subitens de Gestão; `/relatorios/` mostra cartões.
+- UX-05 (PDF dos relatórios): cabeçalho institucional (curso do filtro ou NUCOMP) e rodapé
+  "Página X de Y"; só no PDF.
+- UX-06 (contraste): `--texto3` e `--azul-btn` ajustados.
+- UX-07 (formulários): aria-describedby, aria-invalid e dicas de formato.
+- UX-08 (Meu TCC): cartão único Defesa; ids sem duplicidade.
+- UX-09 (ícones): `aria-hidden` nos ícones decorativos.
+- UX-10 (menu mobile): backdrop, Escape e fechamento ao redimensionar.
+- UX-11 (menu): item ativo por prefixo e trilha de navegação.
+- UX-12 (Defesas e Ouvintes): filtros compactos e link "Acessar sala".
+- UX-14 (Primeiro acesso): ordem de validação conferida (já conforme, Q-167).
+- UX-15 (aba Alunos): filtro só por Status do TCC e botão "Importar alunos".
+- UX-16 (mobile): tabelas de Minhas entregas, Histórico de Status, Secretarias, Membros externos
+  e Acompanhamento viram cartões.
+
+- Ajustes da validação manual: KPI "Em Análise" de Artigos passa a contar o aproveitamento
+  Em Análise; Link ou DOI longo quebra linha no PDF; botões de Pedidos de orientação descem para
+  linha própria no celular; filtros de Defesas em uma linha em 1366x768; abas e links de cartões
+  com 44 px de alvo no celular.
+
+### Pendentes
+
+- N2-01 a N2-05 (só a alternativa N0/N1 foi implementada).
+- UX-16: Docentes, Defesas e os relatórios ainda rolam dentro da própria tabela no mobile (a
+  página não tem rolagem horizontal).
+- Capturas "depois" em `docs/ux/capturas/depois/` e exportação manual de PDF comparada à Ata Final.
+- Ajustes N1 das US (seção 7 do relatório): da equipe, no Drive (Q-165).
+
 ## [v1.0.0] - 07/12/2026 - Marco TP4
 
 Baseline 4: versão final do SIGTCC. Sobre a v0.3.1, traz as correções dos 27 defeitos da execução

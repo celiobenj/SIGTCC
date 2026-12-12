@@ -28,8 +28,9 @@ from sigtcc.apps.cadastro.forms_entregas import EnviarLinkForm
 from sigtcc.apps.cadastro.forms_tcc import DadosTCCForm, PropostaForm
 from sigtcc.apps.cadastro.models import EncontroOrientacao
 from sigtcc.apps.cadastro.permissoes import perfil_requerido
-from sigtcc.apps.cadastro.services_turmas import CONSULTAR, TurmaArquivada
+from sigtcc.apps.cadastro.services_turmas import CONSULTAR, STATUS_SESSAO_ATIVA, TurmaArquivada
 from sigtcc.apps.defesa import services_avaliacoes, services_documentos
+from sigtcc.apps.defesa.models import Defesas
 
 
 def _turmas_do_aluno(request, arquivadas):
@@ -92,7 +93,8 @@ def _form_versao_final(versao_final):
     Aluno substituí-lo (US-29, fluxo D; FR-019). [US-29][FR-019]
     """
     ultimo = versao_final["ultimo_envio"] if versao_final else None
-    return EnviarLinkForm(initial={"link": ultimo.hen_link if ultimo else ""})
+    # auto_id próprio: o campo Link da Versão Final não repete o id do Link da Proposta (UX-08).
+    return EnviarLinkForm(initial={"link": ultimo.hen_link if ultimo else ""}, auto_id="id_vf_%s")
 
 
 @perfil_requerido("aluno")
@@ -154,10 +156,18 @@ def meu_tcc(request, tur_id):
             return redirect("cadastro:meu_tcc", tur_id=tur_id)
 
     versao_final = services_entregas.secao_versao_final(aluno, turma, tcc)
+    # UX-08: sessão de defesa marcada (Agendada, Reagendada ou Em Andamento), para o cartão Defesa.
+    sessao_defesa = (
+        Defesas.objects.filter(def_tcc=tcc, def_status__in=STATUS_SESSAO_ATIVA)
+        .select_related("defesaspresenciais", "defesasremotas")
+        .order_by("-def_data", "-def_h_inicio")
+        .first()
+    )
     publicacao = services_artigos.contexto_publicacao(tcc)
     contexto = {
         "turma": turma,
         "tcc": tcc,
+        "sessao_defesa": sessao_defesa,
         "proposta_form": proposta_form,
         "dados_form": dados_form,
         "proposta_existe": proposta_existe,

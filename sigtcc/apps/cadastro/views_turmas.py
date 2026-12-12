@@ -181,9 +181,15 @@ def turma(request, tur_id):
         raise
     arquivada = services_turmas.turma_arquivada(registro)
     pode_alterar = pode_alterar_turma(request.user, registro) and not arquivada
+    alunos = services_turmas.alunos_da_turma(registro)
     contexto = {
         "turma": registro,
-        "alunos": services_turmas.alunos_da_turma(registro),
+        "alunos": alunos,
+        # UX-15: opções do filtro da aba Alunos = só os Status do TCC presentes na turma (nunca o
+        # Status da Conta, como "Aguardando Ativação").
+        "status_tcc_opcoes": sorted(
+            {str(linha["status_tcc"]) for linha in alunos if linha["status_tcc"]}
+        ),
         "arquivada": arquivada,
         "pode_alterar": pode_alterar,
         "pode_transferir": (

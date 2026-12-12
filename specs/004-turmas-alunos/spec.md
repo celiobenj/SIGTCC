@@ -727,3 +727,11 @@ M-14 da spec 003 ("Preencha este campo."); ação recusada por permissão usa a 
 - **Leitura de XLSX** (Q4): dependência nova, a definir no plano e aprovar com o Célio Benjamim.
 - **Dependências**: specs 001 e 003 implementadas; o login, a base visual, a verificação de perfil e
   o log vêm da spec 003.
+
+## Atualização de interface – hotfix v1.0.1 (11/12/2026)
+
+Relatório de usabilidade `docs/ux/relatorio_usabilidade_2026-12-11.md`. Só apresentação: regras, permissões, fluxos e mensagens literais continuam os mesmos; a exportação (PDF, CSV e XLSX) mantém todas as colunas.
+
+- **Aba Alunos (UX-15):** filtro rápido por nome ou matrícula e por Status do TCC (só os Status do TCC presentes na turma), contador "Mostrando X de Y alunos" e botão "Importar alunos" ao lado de "Matricular alunos"; sem JavaScript todos os alunos continuam visíveis.
+- **Painel do aluno (UX-02, UX-11, UX-13):** trilha "onde estou" e um único botão de retorno (Fechar); selo do Status da Conta com a largura do conteúdo; data de envio empilhada sob o selo da entrega.
+- **Aba Entregas:** a linha de cada entrega traz o atalho "Acompanhar".

@@ -660,3 +660,10 @@ são cópia exata das US-28 e US-30, da matriz ou do diagrama 05 (MX-06).
 | MX-07 | Ouvintes das defesas sem resultados | "Nenhum ouvinte encontrado para o período e filtros selecionados" | US-30 C (sem texto) | A validar |
 | MX-08 | Download da Ata com a E2, para quem não é o Orientador | "A Ata Final está indisponível: o Coordenador de Curso ainda não cadastrou a assinatura no perfil" | P1 (a E2 só tem texto para o Orientador); FR-006 | A validar |
 | MX-09 | Notificação à Secretaria do curso sem Coordenador (E2) | "O curso {curso} não tem Coordenador de Curso cadastrado: a Ata Final da defesa de {aluno} não pode ser gerada." | P15; FR-006 | A validar |
+
+## Atualização de interface – hotfix v1.0.1 (11/12/2026)
+
+Relatório de usabilidade `docs/ux/relatorio_usabilidade_2026-12-11.md`. Só apresentação: regras, permissões, fluxos e mensagens literais continuam os mesmos; a exportação (PDF, CSV e XLSX) mantém todas as colunas.
+
+- **Meu TCC (UX-08, N1, US-51):** a defesa fica num único cartão "Defesa", com os blocos "Sessão agendada" (data, horário, local ou link e status, quando há sessão Agendada, Reagendada ou Em Andamento), "Resultado" e "Documentos da defesa" (Folha de Aprovação em PDF), sem repetir o parecer nem a Data Limite da Versão Final. Os campos Link da Proposta e Link da Versão Final têm ids diferentes (`id_link` e `id_vf_link`) e as seções usam títulos `h3`/`h4`.
+- **Documentos e Ouvintes:** o link da videochamada é clicável (UX-12).

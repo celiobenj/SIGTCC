@@ -24,14 +24,14 @@
   </div>
   {% if pode_alterar %}
   <div class="flex flex-wrap">
-    <a class="btn" href="{% url 'cadastro:turma_editar' turma.pk %}"><span class="ms">edit</span>Editar</a>
-    <a class="btn" href="{% url 'cadastro:turma_arquivar' turma.pk %}"><span class="ms">inventory_2</span>Arquivar</a>
-    <a class="btn perigo" href="{% url 'cadastro:turma_excluir' turma.pk %}"><span class="ms">delete</span>Excluir</a>
+    <a class="btn" href="{% url 'cadastro:turma_editar' turma.pk %}"><span class="ms" aria-hidden="true">edit</span>Editar</a>
+    <a class="btn" href="{% url 'cadastro:turma_arquivar' turma.pk %}"><span class="ms" aria-hidden="true">inventory_2</span>Arquivar</a>
+    <a class="btn perigo" href="{% url 'cadastro:turma_excluir' turma.pk %}"><span class="ms" aria-hidden="true">delete</span>Excluir</a>
   </div>
   {% endif %}
 </div>
 {% include "cadastro/tcc/_abas_professor.html" with ativa="alunos" mostra_atividades=e_professor %}
-{% if arquivada %}<div class="alerta info" role="status"><span class="ms">info</span><span class="texto">Turma arquivada: só para consulta.</span></div>{% endif %}
+{% if arquivada %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">Turma arquivada: só para consulta.</span></div>{% endif %}
 <div class="cartao">
   <div class="dado"><span>Código da Disciplina</span><b>{{ turma.tur_dis.dis_codigo }}</b></div>
   <div class="dado"><span>Professor da Disciplina</span><b>{{ turma.tur_doc.doc.usu_nome }}</b></div>
@@ -41,27 +41,39 @@
 <div class="flex entre flex-wrap mt16">
   <h3>Alunos ({{ alunos|length }})</h3>
   <div class="flex flex-wrap">
-    {% if pode_alterar and url_matricular %}<a class="btn pri" href="{{ url_matricular }}"><span class="ms">person_add</span>Matricular alunos</a>{% endif %}
-    {% if e_professor and url_excluidos %}<a class="btn txt" href="{{ url_excluidos }}"><span class="ms">history</span>Excluídos ou transferidos</a>{% endif %}
+    {% if pode_alterar and url_matricular %}<a class="btn pri" href="{{ url_matricular }}"><span class="ms" aria-hidden="true">person_add</span>Matricular alunos</a>{% endif %}
+    {% if pode_alterar and url_importar %}<a class="btn" href="{{ url_importar }}"><span class="ms" aria-hidden="true">upload_file</span>Importar alunos</a>{% endif %}
+    {% if e_professor and url_excluidos %}<a class="btn txt" href="{{ url_excluidos }}"><span class="ms" aria-hidden="true">history</span>Excluídos ou transferidos</a>{% endif %}
   </div>
 </div>
 {% if alunos %}
-<div class="blocos">
+{# UX-15: filtro rápido no navegador (progressivo: sem JavaScript a barra fica escondida e todos os alunos aparecem). #}
+<div class="filtros mt16" data-filtro-alunos hidden>
+  <div class="campo"><label for="busca-aluno">Buscar por nome ou matrícula</label><input type="search" id="busca-aluno" class="inp" placeholder="Filtrar por nome ou matrícula..." data-busca-aluno></div>
+  <div class="campo"><label for="status-aluno">Status do TCC</label>
+    <select id="status-aluno" class="inp" data-status-aluno>
+      <option value="">Todos</option>
+      {% for status in status_tcc_opcoes %}<option value="{{ status }}">{{ status }}</option>{% endfor %}
+    </select>
+  </div>
+  <p class="muted" role="status" aria-live="polite" data-contador-alunos></p>
+</div>
+<div class="blocos" data-lista-alunos>
   {% for linha in alunos %}
   {% url 'cadastro:painel_aluno' turma.pk linha.aluno.pk as url_painel %}
   {% url 'cadastro:aluno_transferir' turma.pk linha.aluno.pk as url_transferir %}
-  {% if abre_painel %}<a class="bloco" href="{{ url_painel }}">{% else %}<div class="bloco">{% endif %}
+  {% if abre_painel %}<a class="bloco" href="{{ url_painel }}" data-aluno data-busca="{{ linha.aluno.alu.usu_nome|lower }} {{ linha.aluno.alu_matricula }}" data-status="{{ linha.status_tcc }}">{% else %}<div class="bloco" data-aluno data-busca="{{ linha.aluno.alu.usu_nome|lower }} {{ linha.aluno.alu_matricula }}" data-status="{{ linha.status_tcc }}">{% endif %}
     <span class="bloco-cab"><span class="avatar md">{{ linha.aluno.alu.usu_nome|slice:":1"|upper }}</span><span><b>{{ linha.aluno.alu.usu_nome }}</b><small>{{ linha.aluno.alu_matricula }} · {{ linha.curso }}</small></span></span>
     {# DF-08-01 (CT-08-01): conta que não está 'Ativa' (ex.: Aguardando Ativação) aparece no bloco. [US-08][RBN-CAD-05.1] #}
     {% if linha.aluno.alu.usu_status != "Ativa" %}<span><span class="chip {{ linha.aluno.alu.usu_status|cor_status_conta }}">{{ linha.aluno.alu.usu_status }}</span></span>{% endif %}
     <span class="bloco-tit">{% if linha.titulo %}{{ linha.titulo }}{% else %}{{ sem_proposta }}{% endif %}</span>
     <small class="muted">Área de Interesse: {{ linha.area|default:"—" }}</small>
-    <span class="bloco-rod"><span class="bloco-ori"><span class="ms">supervisor_account</span>{% if linha.orientador %}{{ linha.orientador }}{% else %}{{ sem_orientador }}{% endif %}</span><span class="chip">{{ linha.status_tcc }}</span></span>
-    {% if not abre_painel and pode_transferir and linha.transferivel and url_transferir %}<span class="acoes"><a class="btn" href="{{ url_transferir }}"><span class="ms">swap_horiz</span>Transferir</a></span>{% endif %}
+    <span class="bloco-rod"><span class="bloco-ori"><span class="ms" aria-hidden="true">supervisor_account</span>{% if linha.orientador %}{{ linha.orientador }}{% else %}{{ sem_orientador }}{% endif %}</span><span class="chip">{{ linha.status_tcc }}</span></span>
+    {% if not abre_painel and pode_transferir and linha.transferivel and url_transferir %}<span class="acoes"><a class="btn" href="{{ url_transferir }}"><span class="ms" aria-hidden="true">swap_horiz</span>Transferir</a></span>{% endif %}
   {% if abre_painel %}</a>{% else %}</div>{% endif %}
   {% endfor %}
 </div>
 {% else %}
-  <div class="vazio"><span class="ms">person_off</span>Nenhum aluno matriculado.</div>
+  <div class="vazio"><span class="ms" aria-hidden="true">person_off</span>Nenhum aluno matriculado.</div>
 {% endif %}
 {% endblock %}

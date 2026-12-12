@@ -9,12 +9,12 @@
 {% url 'cadastro:importar' turma.pk as url_importar %}
 <div class="flex entre flex-wrap">
   <h2 class="pg">Matricular alunos</h2>
-  <a class="btn txt" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms">arrow_back</span>{{ turma.tur_identificador }}</a>
+  <a class="btn txt" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms" aria-hidden="true">arrow_back</span>{{ turma.tur_identificador }}</a>
 </div>
-{% if url_importar %}<p><a class="btn" href="{{ url_importar }}"><span class="ms">upload_file</span>Importar arquivo (CSV/XLSX)</a></p>{% endif %}
+{% if url_importar %}<p><a class="btn" href="{{ url_importar }}"><span class="ms" aria-hidden="true">upload_file</span>Importar arquivo (CSV/XLSX)</a></p>{% endif %}
 <div class="cartao mt16">
   <h3>Matrícula individual</h3>
-  {% if erro %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
+  {% if erro %}<div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
     {% for campo in form %}{% include "includes/campo.html" with campo=campo %}{% endfor %}

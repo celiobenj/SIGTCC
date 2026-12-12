@@ -11,23 +11,22 @@
 {% include "cadastro/contas/abas.html" with ativa="membros" %}
 <div class="flex entre flex-wrap">
   <h2 class="pg">Membros externos</h2>
-  {% if pode_cadastrar %}<a class="fab" href="{% url 'cadastro:contas_membro_novo' %}"><span class="ms">add</span>Cadastrar membro externo</a>{% endif %}
+  {% if pode_cadastrar %}<a class="fab" href="{% url 'cadastro:contas_membro_novo' %}"><span class="ms" aria-hidden="true">add</span>Cadastrar membro externo</a>{% endif %}
 </div>
 {% if linhas %}
   <div class="tabela-wrap mt16">
-    <table class="tabela">
-      <thead><tr><th>Nome Completo</th><th>E-mail</th><th>Titulação</th><th>Instituição de Origem</th><th>Acesso</th><th></th></tr></thead>
+    <table class="tabela tabela-cards">
+      <thead><tr><th>Nome Completo e E-mail</th><th>Titulação</th><th>Instituição de Origem</th><th>Acesso</th><th></th></tr></thead>
       <tbody>
         {% for linha in linhas %}
           {% with membro=linha.membro %}
           <tr>
-            <td class="texto">{{ membro.mem.usu_nome }}</td>
-            <td class="nw">{{ membro.mem.usu_email }}</td>
-            <td class="nw">{{ membro.mem_titulacao }}</td>
-            <td class="texto">{{ membro.mem_instituicao }}</td>
-            <td><span class="chip{% if linha.status == 'Ativa' %} verde{% elif linha.status == 'Expirada' %} vermelho{% else %} amarelo{% endif %}">{{ linha.status }}</span>{% if membro.mem_validade_ate %} <small>até {{ membro.mem_validade_ate|date:"d/m/Y" }}</small>{% endif %}</td>
-            <td>
-              <div class="flex">
+            <td class="texto" data-label="Nome e E-mail">{{ membro.mem.usu_nome }}<small class="sec">{{ membro.mem.usu_email }}</small></td>
+            <td class="nw" data-label="Titulação">{{ membro.mem_titulacao }}</td>
+            <td class="texto" data-label="Instituição">{{ membro.mem_instituicao }}</td>
+            <td data-label="Acesso"><div class="status-stack"><span class="chip{% if linha.status == 'Ativa' %} verde{% elif linha.status == 'Expirada' %} vermelho{% else %} amarelo{% endif %}">{{ linha.status }}</span>{% if membro.mem_validade_ate %}<small>até {{ membro.mem_validade_ate|date:"d/m/Y" }}</small>{% endif %}</div></td>
+            <td class="col-acoes" data-label="">
+              <div class="acoes compactas">
                 {% if linha.pode_editar %}<a class="btn txt" href="{% url 'cadastro:contas_membro_editar' membro.pk %}">Alterar</a>{% endif %}
                 {% if linha.pode_prorrogar %}
                   <form method="post" action="{% url 'cadastro:contas_membro_prorrogar' membro.pk %}" data-envio-unico>
@@ -43,6 +42,6 @@
     </table>
   </div>
 {% else %}
-  <div class="vazio"><span class="ms">person_add</span>Nenhum registro</div>
+  <div class="vazio"><span class="ms" aria-hidden="true">person_add</span>Nenhum registro</div>
 {% endif %}
 {% endblock %}

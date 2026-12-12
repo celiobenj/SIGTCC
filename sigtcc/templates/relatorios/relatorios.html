@@ -10,13 +10,8 @@
 {% endcomment %}
 {% block titulo %}{% if registrado %}{{ registrado.nome }} · {% endif %}Relatórios · SIGTCC{% endblock %}
 {% block conteudo %}
-<h2 class="pg">Relatórios</h2>
+{% if not registrado %}<h2 class="pg">{{ selecione }}</h2>{% else %}<h2 class="pg">Relatórios</h2>{% endif %}
 <div class="rel-layout mt16">
-  <nav class="rel-menu" aria-label="Lista de relatórios">
-    {% for item in lista %}
-    <a href="{% url 'relatorios:relatorio' item.id %}"{% if item.id == registrado.id %} class="ativo" aria-current="page"{% endif %}>{{ item.nome }}<small>{{ item.descricao }}</small></a>
-    {% endfor %}
-  </nav>
   <section>
     {% if registrado %}
     <div class="flex entre flex-wrap">
@@ -33,14 +28,25 @@
     {% if relatorio %}
       <p class="rel-mostrando">Mostrando: {{ filtros.resumo }}</p>
       {% if relatorio.tem_registros %}
+        {# UX-03: dashboard — KPIs no topo, gráficos adequados ao dado e, abaixo, a tabela. #}
         {% if relatorio.kpis %}
-        <div class="kpis">{% for kpi in relatorio.kpis %}<div class="kpi"><b>{{ kpi.valor }}</b><span>{{ kpi.rotulo }}</span></div>{% endfor %}</div>
+        <div class="kpis">{% for kpi in relatorio.kpis %}<div class="kpi"><b>{{ kpi.valor }}</b><span>{{ kpi.rotulo_exibido }}</span>{% if kpi.detalhe %}<small>{{ kpi.detalhe }}</small>{% endif %}</div>{% endfor %}</div>
         {% endif %}
-        {% with grafico=relatorio.grafico %}
-          {% if grafico.tipo == "barras" %}{% include "relatorios/_grafico_barras.html" %}
-          {% elif grafico.tipo == "empilhado" %}{% include "relatorios/_grafico_empilhado.html" %}
-          {% elif grafico.tipo == "linhas" %}{% include "relatorios/_grafico_linhas.html" %}{% endif %}
-        {% endwith %}
+        {% if relatorio.todos_os_graficos %}
+        <div class="dash-grid">
+          {% for grafico in relatorio.todos_os_graficos %}
+          <div class="dash-box">
+            {% if grafico.titulo %}<h4>{{ grafico.titulo }}</h4>{% endif %}
+            {% if grafico.tipo == "barras" %}{% include "relatorios/_grafico_barras.html" %}
+            {% elif grafico.tipo == "empilhado" %}{% include "relatorios/_grafico_empilhado.html" %}
+            {% elif grafico.tipo == "linhas" %}{% include "relatorios/_grafico_linhas.html" %}
+            {% elif grafico.tipo == "pizza" %}{% include "relatorios/_grafico_pizza.html" %}
+            {% elif grafico.tipo == "colunas" %}{% include "relatorios/_grafico_colunas.html" %}
+            {% elif grafico.tipo == "agrupado" %}{% include "relatorios/_grafico_agrupado.html" %}{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
       {% endif %}
       {% include "relatorios/_tabela.html" %}
       {% if relatorio.como_calculado %}
@@ -52,7 +58,11 @@
       <p class="rel-rodape">Gerado em {{ relatorio.gerado_em|date:"d/m/Y" }} às {{ relatorio.gerado_em|date:"H:i" }}</p>
     {% endif %}
     {% else %}
-    <div class="vazio"><span class="ms">table_chart</span>{{ selecione }}</div>
+    <div class="rel-cards">
+      {% for item in lista %}
+      <a class="rel-card" href="{% url 'relatorios:relatorio' item.id %}"><span class="ms" aria-hidden="true">table_chart</span><span><b>{{ item.nome }}</b><small>{{ item.descricao }}</small></span></a>
+      {% endfor %}
+    </div>
     {% endif %}
   </section>
 </div>

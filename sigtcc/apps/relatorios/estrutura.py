@@ -25,12 +25,31 @@ class Coluna:
 
 
 @dataclass(frozen=True)
+class GrupoTela:
+    """Coluna da TELA que reúne mais de uma coluna do relatório: a primeira chave em destaque e as
+    demais numa segunda linha menor. Só apresentação: PDF, CSV e XLSX mantêm todas as colunas
+    separadas. [UX-01][US-88]
+    """
+
+    rotulo: str
+    chaves: tuple
+
+
+@dataclass(frozen=True)
 class Celula:
     """Célula pronta para a tela e para os arquivos; `url` só por link_seguro. [FR-066]"""
 
     texto: object
     url: str | None = None
     numerica: bool = False
+
+    @property
+    def sem_quebra_natural(self):
+        """Texto longo sem espaço (URL, DOI, código): no PDF precisa quebrar dentro da célula.
+        Texto comum não entra, para não partir palavras. [UX-05]
+        """
+        texto = str(self.texto or "")
+        return len(texto) >= 30 and not any(c.isspace() for c in texto)
 
 
 def link_seguro(valor):
@@ -89,12 +108,46 @@ class SubLista:
     vazio: str = mensagens.NENHUM_REGISTRO
 
 
+# Singular dos rótulos de KPI no plural, para o valor 1 não aparecer como "1 Bancas". [UX-03]
+_SINGULAR = {
+    "Bancas": "Banca",
+    "Docentes": "Docente",
+    "Docentes do NUCOMP": "Docente do NUCOMP",
+    "Membros Externos": "Membro Externo",
+    "Instituições Externas": "Instituição Externa",
+    "Defesas": "Defesa",
+    "Defesas Realizadas": "Defesa Realizada",
+    "Orientações": "Orientação",
+    "Coorientações": "Coorientação",
+    "Artigos": "Artigo",
+    "Publicados": "Publicado",
+    "Homologados": "Homologado",
+    "Desistências": "Desistência",
+    "Turmas": "Turma",
+    "Presenças": "Presença",
+    "Ouvintes Distintos": "Ouvinte Distinto",
+    "Aprovados": "Aprovado",
+    "Reprovados": "Reprovado",
+    "Vinculados": "Vinculado",
+}
+
+
 @dataclass(frozen=True)
 class Kpi:
-    """Indicador do topo do relatório. [FR-072]"""
+    """Indicador do topo do relatório; `detalhe` é a comparação com o período anterior, quando
+    houver. [FR-072][UX-03]
+    """
 
     rotulo: str
     valor: object
+    detalhe: str = ""
+
+    @property
+    def rotulo_exibido(self):
+        """Rótulo na tela, no singular quando o valor é 1. [UX-03]"""
+        if self.valor == 1:
+            return _SINGULAR.get(self.rotulo, self.rotulo)
+        return self.rotulo
 
 
 @dataclass(frozen=True)
@@ -104,6 +157,7 @@ class Grafico:
     tipo: str
     dados: object
     resumo: str
+    titulo: str = ""
 
 
 @dataclass(frozen=True)
@@ -137,6 +191,7 @@ class Relatorio:
     totais: tuple = ()
     kpis: tuple = ()
     grafico: Grafico | None = None
+    graficos: tuple = ()
     como_calculado: tuple = ()
     tem_registros: bool | None = None
     rotulo_linha: str = ""
@@ -144,6 +199,7 @@ class Relatorio:
     titulo: str = ""
     frase: str = ""
     gerado_em: object = None
+    grupos_tela: tuple = ()
 
     def __post_init__(self):
         if len(self.kpis) > MAXIMO_DE_KPIS:
@@ -173,6 +229,24 @@ class Relatorio:
     def linhas_prontas(self):
         """Linhas na ordem da consulta, para o template e os exportadores. [FR-018]"""
         return [self._pronta(linha) for linha in self.linhas]
+
+    def linhas_tela(self):
+        """Linhas para a tela quando há `grupos_tela`: cada linha traz, por grupo, a célula
+        principal e as secundárias (sem sub-listas). [UX-01]
+        """
+        indice = {coluna.chave: posicao for posicao, coluna in enumerate(self.colunas)}
+        prontas = []
+        for linha in self.linhas_prontas():
+            grupos = []
+            for grupo in self.grupos_tela:
+                celulas = [linha.celulas[indice[chave]] for chave in grupo.chaves]
+                grupos.append({"principal": celulas[0], "secundarias": celulas[1:]})
+            prontas.append({"destaque": linha.destaque, "grupos": grupos})
+        return prontas
+
+    def todos_os_graficos(self):
+        """Gráfico principal e os extras do dashboard, na ordem de exibição. [UX-03]"""
+        return [g for g in (self.grafico, *self.graficos) if g is not None]
 
     def totais_prontos(self):
         """Linhas de total, com rótulo próprio. [FR-018]"""

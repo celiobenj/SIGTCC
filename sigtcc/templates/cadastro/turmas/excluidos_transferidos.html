@@ -26,7 +26,7 @@
   </table>
 </div>
 {% else %}
-  <div class="vazio mt16"><span class="ms">history</span>Nenhum aluno excluído ou transferido.</div>
+  <div class="vazio mt16"><span class="ms" aria-hidden="true">history</span>Nenhum aluno excluído ou transferido.</div>
 {% endif %}
-<div class="mt16"><a class="btn txt" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms">arrow_back</span>Voltar para a turma</a></div>
+<div class="mt16"><a class="btn txt" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms" aria-hidden="true">arrow_back</span>Voltar para a turma</a></div>
 {% endblock %}

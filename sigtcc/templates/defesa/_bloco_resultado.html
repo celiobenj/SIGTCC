@@ -8,7 +8,7 @@
 {% endcomment %}
 {% if visao.liberado %}
 <section class="cartao mt16" data-bloco-resultado>
-  <header><span class="ms">workspace_premium</span><h3>Resultado</h3></header>
+  <header><span class="ms" aria-hidden="true">workspace_premium</span><h3>Resultado</h3></header>
   <div class="dado"><span>Nota final</span><b>{{ visao.nota_final|floatformat:1 }}</b></div>
   <div class="dado"><span>Parecer</span><b>{{ visao.parecer }}</b></div>
   <div class="dado"><span>Liberado em</span><b>{{ sessao.def_data_liberacao_resultado|date:"d/m/Y H:i" }}</b></div>
@@ -16,7 +16,7 @@
 {% elif visao.orientador and visao.apuracao %}
 {% with ap=visao.apuracao %}
 <section class="cartao mt16" data-bloco-resultado>
-  <header><span class="ms">workspace_premium</span><h3>Resultado</h3></header>
+  <header><span class="ms" aria-hidden="true">workspace_premium</span><h3>Resultado</h3></header>
   {% if ap.completos %}
   <div class="dado"><span>Nota final</span><b>{{ ap.nota_final|floatformat:1 }}</b></div>
   <div class="dado"><span>Parecer</span><b>{{ ap.parecer|default:"—" }}</b></div>
@@ -36,9 +36,9 @@
   {% endif %}
   <div class="flex mt16">
     {% if ap.liberar_habilitado %}
-    <a class="btn pri" href="{% url 'defesa:liberar_resultado' sessao.pk %}"><span class="ms">verified</span>Liberar Resultado</a>
+    <a class="btn pri" href="{% url 'defesa:liberar_resultado' sessao.pk %}"><span class="ms" aria-hidden="true">verified</span>Liberar Resultado</a>
     {% else %}
-    <button type="button" class="btn pri" disabled><span class="ms">verified</span>Liberar Resultado</button>
+    <button type="button" class="btn pri" disabled><span class="ms" aria-hidden="true">verified</span>Liberar Resultado</button>
     {% endif %}
   </div>
 </section>

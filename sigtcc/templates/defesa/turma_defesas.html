@@ -13,6 +13,6 @@
   </div>
 </div>
 {% include "cadastro/tcc/_abas_professor.html" with ativa="defesas" mostra_atividades=True %}
-{% if not arquivada %}<div class="mt16"><a class="btn pri" href="{{ url_agendar }}"><span class="ms">event</span>Agendar defesa</a></div>{% endif %}
+{% if not arquivada %}<div class="mt16"><a class="btn pri" href="{{ url_agendar }}"><span class="ms" aria-hidden="true">event</span>Agendar defesa</a></div>{% endif %}
 <div class="mt16">{% include "defesa/_tabela_defesas.html" %}</div>
 {% endblock %}

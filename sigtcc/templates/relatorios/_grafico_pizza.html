@@ -1,0 +1,13 @@
+{% comment %}
+  Pizza em SVG (circle com stroke-dasharray), com legenda de rótulo, valor e percentual: a cor
+  nunca é a única pista. Dados de graficos.pizza; sem regra aqui. [UX-03]
+{% endcomment %}
+<div class="pizza-box">
+  <svg viewBox="0 0 42 42" role="img" aria-label="{{ grafico.resumo }}">
+    <circle cx="21" cy="21" r="15.9155" fill="none" stroke="#f1f3f4" stroke-width="8"></circle>
+    {% for fatia in grafico.dados.fatias %}<circle cx="21" cy="21" r="15.9155" fill="none" stroke="{{ fatia.cor }}" stroke-width="8" stroke-dasharray="{{ fatia.tamanho }} {{ fatia.resto }}" stroke-dashoffset="{{ fatia.inicio }}"></circle>{% endfor %}
+  </svg>
+  <ul class="pizza-legenda">
+    {% for item in grafico.dados.legenda %}<li><i class="cor-{{ item.cor }}"></i>{{ item.rotulo }}: {{ item.valor }} ({{ item.percentual }}%)</li>{% endfor %}
+  </ul>
+</div>

@@ -14,12 +14,16 @@ from openpyxl import Workbook
 from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 from openpyxl.styles import Font, PatternFill
 
+from sigtcc.apps.cadastro.models import Cursos
 from sigtcc.apps.defesa import pdf
+from sigtcc.apps.defesa.services_documentos import CABECALHO_EST, CABECALHO_UEA
+from sigtcc.apps.relatorios.graficos_pdf import graficos_para_pdf
 
 FORMATOS = ("pdf", "csv", "xlsx")
 TIPO_CSV = "text/csv; charset=utf-8"
 TIPO_XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 TEMPLATE_PDF = "relatorios/pdf/relatorio.html"
+NOME_NUCOMP = "Núcleo de Computação - NUCOMP"
 _PREFIXOS_DE_FORMULA = ("=", "+", "-", "@", "\t", "\r", "\n")
 _CARACTERES_DE_ABA = re.compile(r"[\\/*?:\[\]]")
 _TAMANHO_DA_ABA = 31
@@ -171,17 +175,30 @@ def _xlsx(relatorio, filtros):
     return saida.getvalue()
 
 
-def _pdf(relatorio, filtros):
-    """Cabeçalho, filtros, KPIs em tabela simples, tabela e sub-listas, sem gráfico e sem link.
+def linhas_do_cabecalho(filtros):
+    """Três linhas do cabeçalho institucional do PDF (modelo da Ata Final): UEA, EST e o curso do
+    filtro, ou o NUCOMP quando o filtro é Todos ou o relatório não filtra por curso. Só o PDF tem
+    cabeçalho; CSV e XLSX seguem só com os dados. [UX-05][US-31][US-47]
+    """
+    nome = None
+    if getattr(filtros, "cur_id", None) is not None:
+        nome = Cursos.objects.filter(pk=filtros.cur_id).values_list("cur_nome", flat=True).first()
+    return [CABECALHO_UEA, CABECALHO_EST, f"Curso de {nome}" if nome else NOME_NUCOMP]
 
-    [FR-020][research R10]
+
+def _pdf(relatorio, filtros):
+    """Cabeçalho, filtros, KPIs em cartões, gráficos em barras, tabela e sub-listas, sem link.
+
+    [FR-020][research R10][UX-05]
     """
     return pdf.gerar_pdf(
         TEMPLATE_PDF,
         {
             "titulo": relatorio.titulo,
+            "cabecalho_linhas": linhas_do_cabecalho(filtros),
             "relatorio": relatorio,
             "filtros": filtros,
+            "graficos": graficos_para_pdf(relatorio),
             "linhas": relatorio.linhas_prontas(),
             "totais": relatorio.totais_prontos(),
             "sublistas": sublistas_para_arquivo(relatorio),

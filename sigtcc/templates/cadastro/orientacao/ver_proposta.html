@@ -12,10 +12,10 @@
     <h2 class="pg">Proposta</h2>
     <p class="pg-sub">{{ tcc.tcc_alu.alu.usu_nome }} · {{ tcc.tcc_tur.tur_identificador }}</p>
   </div>
-  <a class="btn" href="{% url 'cadastro:orientacoes' %}"><span class="ms">close</span>Fechar</a>
+  <a class="btn" href="{% url 'cadastro:orientacoes' %}"><span class="ms" aria-hidden="true">close</span>Fechar</a>
 </div>
 <section class="cartao mt16">
-  <header><span class="ms">description</span><h3>Proposta e TCC</h3></header>
+  <header><span class="ms" aria-hidden="true">description</span><h3>Proposta e TCC</h3></header>
   <div class="dado"><span>Título</span><div>{{ tcc.tcc_titulo }}</div></div>
   {% if tcc.tcc_subtitulo %}<div class="dado"><span>Subtítulo</span><div>{{ tcc.tcc_subtitulo }}</div></div>{% endif %}
   {% if mostra_resumo %}<div class="dado"><span>Resumo</span><div style="white-space:pre-wrap">{{ tcc.tcc_resumo }}</div></div>{% endif %}

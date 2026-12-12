@@ -11,10 +11,10 @@
     <h2 class="pg">Publicação do artigo</h2>
     <p class="pg-sub">{{ tcc.tcc_alu.alu.usu_nome }} · {{ tcc.tcc_titulo }}</p>
   </div>
-  <a class="btn txt" href="{% url 'cadastro:orientacoes' %}"><span class="ms">arrow_back</span>Voltar</a>
+  <a class="btn txt" href="{% url 'cadastro:orientacoes' %}"><span class="ms" aria-hidden="true">arrow_back</span>Voltar</a>
 </div>
 <section class="cartao mt16">
-  <header><span class="ms">article</span><h3>Publicação do artigo</h3><span class="chip azul">{{ pub.etiqueta }}</span></header>
+  <header><span class="ms" aria-hidden="true">article</span><h3>Publicação do artigo</h3><span class="chip azul">{{ pub.etiqueta }}</span></header>
   {% include "cadastro/tcc/_secao_publicacao.html" with pub=pub sem_titulo=True %}
 </section>
 {% endblock %}

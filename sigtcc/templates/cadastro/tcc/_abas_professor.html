@@ -11,9 +11,9 @@
 {% url 'cadastro:entregas' turma.pk as url_atividades %}
 {% url 'defesa:turma_defesas' turma.pk as url_defesas %}
 <nav class="seg mt16" aria-label="Seções da turma">
-  <a class="{% if ativa == 'alunos' %}ativo{% endif %}" href="{{ url_alunos }}"{% if ativa == 'alunos' %} aria-current="page"{% endif %}><span class="ms">group</span>Alunos</a>
+  <a class="{% if ativa == 'alunos' %}ativo{% endif %}" href="{{ url_alunos }}"{% if ativa == 'alunos' %} aria-current="page"{% endif %}><span class="ms" aria-hidden="true">group</span>Alunos</a>
   {% if mostra_atividades %}
-  <a class="{% if ativa == 'atividades' %}ativo{% endif %}" href="{{ url_atividades }}"{% if ativa == 'atividades' %} aria-current="page"{% endif %}><span class="ms">assignment</span>Entregas</a>
-  <a class="{% if ativa == 'defesas' %}ativo{% endif %}" href="{{ url_defesas }}"{% if ativa == 'defesas' %} aria-current="page"{% endif %}><span class="ms">event</span>Defesas</a>
+  <a class="{% if ativa == 'atividades' %}ativo{% endif %}" href="{{ url_atividades }}"{% if ativa == 'atividades' %} aria-current="page"{% endif %}><span class="ms" aria-hidden="true">assignment</span>Entregas</a>
+  <a class="{% if ativa == 'defesas' %}ativo{% endif %}" href="{{ url_defesas }}"{% if ativa == 'defesas' %} aria-current="page"{% endif %}><span class="ms" aria-hidden="true">event</span>Defesas</a>
   {% endif %}
 </nav>

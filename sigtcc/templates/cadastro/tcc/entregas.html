@@ -15,27 +15,28 @@
     <p class="pg-sub">{{ turma.tur_identificador }} · {{ turma.tur_descricao }}{% if arquivada %} · <span class="chip">Arquivada</span>{% endif %}</p>
   </div>
   {% if pode_cadastrar %}
-  <a class="btn pri" href="{% url 'cadastro:entrega_cadastrar' turma.pk %}"><span class="ms">add</span>Cadastrar atividade</a>
+  <a class="btn pri" href="{% url 'cadastro:entrega_cadastrar' turma.pk %}"><span class="ms" aria-hidden="true">add</span>Cadastrar atividade</a>
   {% endif %}
 </div>
 {% include "cadastro/tcc/_abas_professor.html" with ativa="atividades" mostra_atividades=True %}
-{% if arquivada %}<div class="alerta info" role="status"><span class="ms">info</span><span class="texto">Turma arquivada: só para consulta.</span></div>{% endif %}
+{% if arquivada %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">Turma arquivada: só para consulta.</span></div>{% endif %}
 {% if entregas %}
 <div class="tabela-wrap mt16">
   <table class="tabela">
-    <thead><tr><th>Título</th><th>Tipo</th><th>Data Limite</th></tr></thead>
+    <thead><tr><th>Título</th><th>Tipo</th><th>Data Limite</th><th></th></tr></thead>
     <tbody>
       {% for entrega in entregas %}
       <tr>
         <td class="texto"><a href="{% url 'cadastro:entrega_acompanhar' turma.pk entrega.pk %}">{{ entrega.tma_titulo }}</a></td>
         <td>{{ entrega.tma_tipo }}</td>
         <td class="nw">{{ entrega.tma_data_limite|date:"d/m/Y H:i" }}</td>
+        <td class="col-acoes"><a class="btn txt sm" href="{% url 'cadastro:entrega_acompanhar' turma.pk entrega.pk %}">Acompanhar</a></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 {% else %}
-<div class="vazio mt16"><span class="ms">assignment</span>{{ nenhuma_entrega }}</div>
+<div class="vazio mt16"><span class="ms" aria-hidden="true">assignment</span>{{ nenhuma_entrega }}</div>
 {% endif %}
 {% endblock %}

@@ -18,11 +18,14 @@ from sigtcc.apps.relatorios import registro
 from sigtcc.apps.relatorios.exportacao import proteger
 from sigtcc.apps.relatorios.tests.apoio_relatorios import TesteRelatorios, cenario_hostil
 
+# Artigos tem colunas fundidas só na tela (UX-01); o arquivo mantém as colunas separadas e é
+# coberto em test_ux_pdf_relatorios. Todos os outros comparam tela × arquivo coluna a coluna.
+FUNDIDOS_NA_TELA = ("artigos",)
+
 RELATORIOS = (
     "atividades-docente",
     "membros-externos",
     "producao-tccs",
-    "artigos",
     "formacao-evasao",
     "historico-nucomp",
     # Spec 011 (SC-002). [US-48][US-49][US-34][US-35]
@@ -275,4 +278,4 @@ class TesteIgualdade(TesteRelatorios):
 
     def test_cobre_todo_relatorio_registrado(self):
         """Relatório novo entra neste teste."""
-        self.assertEqual(set(RELATORIOS), set(registro._RELATORIOS))
+        self.assertEqual(set(RELATORIOS) | set(FUNDIDOS_NA_TELA), set(registro._RELATORIOS))

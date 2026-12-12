@@ -15,24 +15,24 @@
 </div>
 {% include "cadastro/tcc/_abas_aluno.html" with ativa="atividades" %}
 {% if arquivada %}
-<div class="alerta info" role="status"><span class="ms">info</span><span class="texto">Esta turma está arquivada e só pode ser consultada.</span></div>
+<div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">Esta turma está arquivada e só pode ser consultada.</span></div>
 {% endif %}
 {% if linhas %}
 <div class="tabela-wrap mt16">
-  <table class="tabela">
+  <table class="tabela tabela-cards">
     <thead><tr><th>Título</th><th>Data Limite</th><th>Status</th></tr></thead>
     <tbody>
       {% for linha in linhas %}
       <tr>
-        <td class="texto"><a href="{% url 'cadastro:entrega_enviar' turma.pk linha.entrega.ent_tma_id %}">{{ linha.entrega.ent_tma.tma_titulo }}</a></td>
-        <td class="nw">{{ linha.entrega.ent_tma.tma_data_limite|date:"d/m/Y H:i" }}</td>
-        <td><span class="chip">{{ linha.status }}</span></td>
+        <td class="texto" data-label="Título"><a href="{% url 'cadastro:entrega_enviar' turma.pk linha.entrega.ent_tma_id %}">{{ linha.entrega.ent_tma.tma_titulo }}</a></td>
+        <td class="nw" data-label="Data Limite">{{ linha.entrega.ent_tma.tma_data_limite|date:"d/m/Y H:i" }}</td>
+        <td data-label="Status"><span class="chip">{{ linha.status }}</span></td>
       </tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 {% else %}
-<div class="vazio mt16"><span class="ms">assignment</span>{{ nenhuma_entrega }}</div>
+<div class="vazio mt16"><span class="ms" aria-hidden="true">assignment</span>{{ nenhuma_entrega }}</div>
 {% endif %}
 {% endblock %}

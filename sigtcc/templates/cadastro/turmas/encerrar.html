@@ -9,7 +9,7 @@
 <h2 class="pg">Encerrar participação do aluno</h2>
 <p class="pg-sub">{{ aluno.alu.usu_nome }} · {{ aluno.alu_matricula }} · {{ turma.tur_identificador }}</p>
 <div class="cartao mt16">
-  {% if erro %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
+  {% if erro %}<div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}
     {% include "includes/campo.html" with campo=form.status %}

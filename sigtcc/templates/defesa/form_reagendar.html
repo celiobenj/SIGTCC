@@ -9,12 +9,12 @@
 {% block titulo %}Reagendar sessão de defesa · SIGTCC{% endblock %}
 {% block conteudo %}
 <section class="cartao mt16" style="max-width:760px">
-  <header><span class="ms">event_repeat</span><h3>Reagendar sessão de defesa</h3></header>
+  <header><span class="ms" aria-hidden="true">event_repeat</span><h3>Reagendar sessão de defesa</h3></header>
   <form method="post" novalidate>
     {% csrf_token %}
-    {% for erro in form.non_field_errors %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endfor %}
+    {% for erro in form.non_field_errors %}<div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endfor %}
     <div class="campo"><label for="tcc">TCC</label><input class="inp" id="tcc" value="{{ sessao.def_tcc.tcc_titulo }} — {{ sessao.def_tcc.tcc_alu.alu.usu_nome }}" readonly></div>
-    <div class="alerta info"><span class="ms">groups</span><span class="texto">{{ aviso_banca }} {% for papel, membro in banca %}{{ membro.usu_nome }} ({{ papel }}){% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
+    <div class="alerta info"><span class="ms" aria-hidden="true">groups</span><span class="texto">{{ aviso_banca }} {% for papel, membro in banca %}{{ membro.usu_nome }} ({{ papel }}){% if not forloop.last %}, {% endif %}{% endfor %}</span></div>
     <div class="blocos">
       {% include "includes/campo.html" with campo=form.data %}
       {% include "includes/campo.html" with campo=form.h_inicio %}

@@ -9,7 +9,7 @@
 {% block titulo %}{{ titulo }} · SIGTCC{% endblock %}
 {% block conteudo %}
 <section class="cartao mt16" style="max-width:720px">
-  <header><span class="ms">{% if comentar %}comment{% else %}history_edu{% endif %}</span><h3>{{ titulo }}</h3></header>
+  <header><span class="ms" aria-hidden="true">{% if comentar %}comment{% else %}history_edu{% endif %}</span><h3>{{ titulo }}</h3></header>
   <p class="muted">{{ tcc.tcc_alu.alu.usu_nome }} · {{ tcc.tcc_tur.tur_identificador }}</p>
   {% if comentar %}
   <div class="ata">

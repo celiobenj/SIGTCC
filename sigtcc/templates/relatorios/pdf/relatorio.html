@@ -1,40 +1,67 @@
 {% extends "defesa/pdf/base_pdf.html" %}
 {% comment %}
   PDF genérico dos relatórios (spec 010, C4; FR-020; research R10): cabeçalho, filtros, KPIs em
-  tabela simples, tabela e sub-listas com título, sem gráfico e sem link. Gerado sob demanda, em
+  cartões, gráficos em barras (células coloridas), tabela leve e sub-listas, sem link. Gerado sob demanda, em
   paisagem. Tudo vem de exportacao._pdf; sem regra aqui.
   [US-31][US-47][US-32][US-33][RBN-REL-01.1][RBN-REL-01.2][RBN-REL-02.1][RBN-REL-02.2]
   [RBN-REL-02.3][RBN-REL-02.4]
 {% endcomment %}
 {% block corpo %}
 <style>
-  @page { size: a4 landscape; margin: 1.5cm; }
-  h1 { text-align: left; margin-bottom: 4pt; }
-  h2 { font-size: 11pt; margin: 12pt 0 4pt; }
-  p { font-size: 9pt; margin: 0 0 2pt; }
-  table { width: 100%; border-collapse: collapse; }
-  td, th { border: 1px solid #555555; padding: 3pt; font-size: 8pt; text-align: left; }
-  th { background-color: #eeeeee; }
+  @page {
+    size: a4 landscape;
+    margin: 1.5cm 1.5cm 2cm 1.5cm;
+    @frame rodape { -pdf-frame-content: rodape_pag; bottom: 0.8cm; left: 1.5cm; right: 1.5cm; height: 1cm; }
+  }
+  h1 { text-align: center; font-size: 15pt; margin: 10pt 0 4pt; color: #1a1a1a; }
+  table.topo { border-collapse: collapse; }
+  table.topo td { border: 0; font-size: 10pt; text-align: center; }
+  h2 { font-size: 11pt; margin: 14pt 0 5pt; color: #1967d2; -pdf-keep-with-next: true; }
+  p { font-size: 9pt; margin: 0 0 2pt; color: #444444; }
+  table { width: 100%; }
+  td, th { border: 0; padding: 4pt 5pt; font-size: 8pt; text-align: left; }
+  td.quebra { -pdf-word-wrap: CJK; }
+  th { color: #444444; font-weight: bold; border-bottom: 1.5pt solid #1967d2; }
+  td { border-bottom: 0.5pt solid #dddddd; }
+  td.z { background-color: #f6f8fb; }
   td.num, th.num { text-align: right; }
   tr.destaque td { font-weight: bold; background-color: #fef7e0; }
-  tr.total td { font-weight: bold; background-color: #f1f3f4; }
+  tr.total td { font-weight: bold; background-color: #eef2f8; border-top: 1pt solid #1967d2; }
+  td.kpi { background-color: #eef2f8; border: 3pt solid #ffffff; padding: 8pt 10pt; }
+  .kpi-valor { font-size: 20pt; font-weight: bold; color: #1967d2; }
+  .kpi-rotulo { font-size: 8pt; color: #444444; }
+  td.rotulo-barra { width: 24%; border-bottom: 0; padding: 2pt 5pt; }
+  td.valor-barra { width: 12%; border-bottom: 0; padding: 2pt 5pt; font-weight: bold; }
+  td.faixa { border-bottom: 0; padding: 2pt 0; }
+  td.cheia { height: 8pt; padding: 0; border-bottom: 0; }
+  td.vazia { height: 8pt; padding: 0; border-bottom: 0; background-color: #f1f3f4; }
+  td.chave { border-bottom: 0; padding: 0; height: 8pt; }
+  td.legenda-pdf { border-bottom: 0; }
+  .legenda-pdf { font-size: 8pt; color: #444444; }
 </style>
-<p><b>Universidade do Estado do Amazonas – Escola Superior de Tecnologia</b></p>
+<div id="rodape_pag" style="text-align:right;font-size:8pt;color:#555555;">Página <pdf:pagenumber/> de <pdf:pagecount/></div>
+{# UX-05: cabeçalho institucional do modelo da Ata Final (logos da UEA e da EST). #}
+{% include "defesa/pdf/_cabecalho.html" %}
 <h1>{{ relatorio.titulo }}</h1>
-{% for rotulo, valor in filtros.aplicados %}<p>{{ rotulo }}: {{ valor }}</p>{% endfor %}
+<p>Filtros: {% for rotulo, valor in filtros.aplicados %}{{ rotulo }}: {{ valor }}{% if not forloop.last %} · {% endif %}{% endfor %}</p>
 <p>{{ geracao }}</p>
 {% if relatorio.kpis %}
 <h2>Indicadores</h2>
 <table>
-  <tr>{% for kpi in relatorio.kpis %}<th>{{ kpi.rotulo }}</th>{% endfor %}</tr>
-  <tr>{% for kpi in relatorio.kpis %}<td>{{ kpi.valor }}</td>{% endfor %}</tr>
+  <tr>{% for kpi in relatorio.kpis %}<td class="kpi"><span class="kpi-valor">{{ kpi.valor }}</span><br><span class="kpi-rotulo">{{ kpi.rotulo }}</span></td>{% endfor %}</tr>
 </table>
 {% endif %}
+{% for grafico in graficos %}
+<h2>{{ grafico.titulo|default:"Gráfico" }}</h2>
+<img src="{{ grafico.uri }}" width="{{ grafico.largura }}" height="{{ grafico.altura }}">
+{% endfor %}
 <h2>Tabela</h2>
 <table>
   <tr>{% for coluna in relatorio.colunas %}<th{% if coluna.numerica %} class="num"{% endif %}>{{ coluna.rotulo }}</th>{% endfor %}</tr>
   {% for linha in linhas %}
-  <tr{% if linha.destaque %} class="destaque"{% endif %}>{% for celula in linha.celulas %}<td{% if celula.numerica %} class="num"{% endif %}>{{ celula.texto }}</td>{% endfor %}</tr>
+  {% with z=forloop.counter|divisibleby:2 %}
+  <tr{% if linha.destaque %} class="destaque"{% endif %}>{% for celula in linha.celulas %}<td class="{% if celula.numerica %}num{% elif celula.sem_quebra_natural %}quebra{% endif %}{% if z %} z{% endif %}">{{ celula.texto }}</td>{% endfor %}</tr>
+  {% endwith %}
   {% endfor %}
   {% for linha in totais %}
   <tr class="total">{% for celula in linha.celulas %}<td{% if celula.numerica %} class="num"{% endif %}>{{ celula.texto }}</td>{% endfor %}</tr>
@@ -45,7 +72,7 @@
 <table>
   <tr>{% for rotulo in bloco.colunas %}<th>{{ rotulo }}</th>{% endfor %}</tr>
   {% for valores, destaque in bloco.linhas %}
-  <tr{% if destaque %} class="destaque"{% endif %}>{% for valor in valores %}<td>{{ valor }}</td>{% endfor %}</tr>
+  <tr{% if destaque %} class="destaque"{% endif %}>{% for valor in valores %}<td{% if forloop.parentloop.counter|divisibleby:2 %} class="z"{% endif %}>{{ valor }}</td>{% endfor %}</tr>
   {% endfor %}
 </table>
 {% endfor %}

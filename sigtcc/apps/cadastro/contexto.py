@@ -29,6 +29,22 @@ def _itens_de_todos_os_apps():
     return itens
 
 
+def _ativo(path, url, prefixos=()):
+    """Item ativo na própria rota ou em qualquer rota filha (por prefixo), para o menu não perder
+    o destaque em /turmas/3/meu-tcc/, /defesas/2/ etc. [UX-11]
+    """
+    return path == url or any(path.startswith(prefixo) for prefixo in (url, *prefixos))
+
+
+def _subitens(request, item):
+    """Subitens do grupo (ex.: Relatórios), já filtrados pelo perfil do usuário. [UX-04]"""
+    subitens = []
+    for sub in item["subitens"](request.user):
+        url = reverse(item["rota_subitem"], args=[sub.id])
+        subitens.append({"rotulo": sub.nome, "url": url, "ativo": request.path.startswith(url)})
+    return subitens
+
+
 def menu(request):
     """Itens do menu lateral permitidos ao usuário, ordenados por seção e ordem. [FR-025]"""
     usuario = getattr(request, "user", None)
@@ -43,14 +59,16 @@ def menu(request):
         except NoReverseMatch:
             # Rota de uma feature ainda não publicada: o item não aparece.
             continue
+        subitens = _subitens(request, item) if item.get("subitens") else []
         itens.append(
             {
+                "subitens": subitens,
                 "rotulo": item["rotulo"],
                 "icone": item["icone"],
                 "url": url,
                 "secao": item.get("secao") or "",
                 "ordem": item.get("ordem", 0),
-                "ativo": request.path == url,
+                "ativo": _ativo(request.path, url, item.get("prefixos", ())),
             }
         )
     itens.sort(key=lambda i: (i["secao"] != "", i["secao"], i["ordem"], i["rotulo"]))

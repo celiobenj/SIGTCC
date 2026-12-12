@@ -452,11 +452,11 @@ class TesteApresentacao(TesteAtividades):
         self.assertEqual(kpis["Docentes"], len(relatorio.linhas))
         self.assertEqual(kpis["Orientações"], 1)
         self.assertEqual(kpis["Bancas"], 3)
-        self.assertEqual(len(relatorio.grafico.dados), 3)
-        self.assertNotIn(coordenador.usu_nome, relatorio.grafico.resumo)
+        # Sem o gráfico de barras por docente com banca (revisão da v1.0.1).
+        self.assertIsNone(relatorio.grafico)
 
     def test_sem_banca_sem_grafico(self):
-        """FR-072: o gráfico não aparece se ninguém tiver banca."""
+        """FR-072: o gráfico de bancas por docente não existe mais."""
         coordenador = coordenador_de(EC)
         aluno_com_status(self.turma1, orientador=self.alvo)
         self.assertIsNone(self.consulta(coordenador).grafico)
@@ -485,7 +485,8 @@ class TesteApresentacao(TesteAtividades):
         tcc = aluno_com_status(self.turma2)
         sessao_realizada(tcc, banca_de(self.alvo, self.professor, docente_de(EC)))
         resposta = self.abrir(coordenador)
-        self.assertContains(resposta, "width: 100.00%")
+        # Medidas do SVG saem com ponto, nunca com vírgula (pt-BR).
+        self.assertContains(resposta, 'x="24.00"')
 
 
 class TesteSemConsultaPorLinha(TesteAtividades):

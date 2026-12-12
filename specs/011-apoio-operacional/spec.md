@@ -245,3 +245,12 @@ Defesas, Banca_Defesa, Ouvintes e Presenca_Ouvintes.
 | MR-16 | Descrição: Turmas e alunos | "Turmas do período com o Status do TCC de cada aluno" | Adotada (C10) |
 | MR-17 | Descrição: Aluno e orientador (apoio à matrícula) | "Alunos de TCC 1 com o orientador; Aprovados para TCC 2 primeiro" | Adotada (C10) |
 | MR-18 | Descrição: Horas complementares de ouvintes | "Presenças de ouvintes nas sessões Realizadas, 2 horas cada" | Adotada (C10) |
+
+## Atualização de interface – hotfix v1.0.1 (11/12/2026)
+
+Relatório de usabilidade `docs/ux/relatorio_usabilidade_2026-12-11.md`. Só apresentação: regras, permissões, fluxos e mensagens literais continuam os mesmos; a exportação (PDF, CSV e XLSX) mantém todas as colunas.
+
+- **Menu e tela (UX-04):** os relatórios operacionais (Defesas realizadas, Turmas e alunos, Aluno e orientador, Horas complementares de ouvintes) aparecem como subitens de Gestão › Relatórios; `/relatorios/` mostra "Selecione um relatório na lista" e os cartões do perfil.
+- **KPIs e gráficos (UX-03):** Defesas realizadas (Defesas Realizadas, Aprovados, Aprovados para TCC 2, Reprovados; pizza por parecer e barras por modalidade), Turmas e alunos (Turmas, Total de Alunos, Em Situação Crítica; barras empilhadas regulares × críticos por turma), Aluno e orientador (Alunos TCC 1, Aprovados para TCC 2, Sem Orientador; pizza por Status do TCC) e Horas complementares (Presenças, Total de Horas, Ouvintes Distintos; as 10 maiores cargas por ouvinte).
+- **PDF (UX-05):** cabeçalho institucional e rodapé paginado, como na spec 010.
+- **Ouvintes das defesas e Defesas (UX-12):** filtros em uma linha compacta; o endereço da videochamada é link clicável.

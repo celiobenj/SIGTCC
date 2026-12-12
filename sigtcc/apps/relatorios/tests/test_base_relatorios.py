@@ -373,30 +373,34 @@ class TesteApresentacao(TesteRelatorios):
     def abrir(self, id, consulta="?curso=todos"):
         return self.client.get(reverse("relatorios:relatorio", args=[id]) + consulta)
 
-    def test_no_maximo_4_kpis_e_1_grafico(self):
-        """Heurística 8: nos 6 relatórios, com os tipos do guia."""
+    def test_no_maximo_4_kpis_e_graficos_do_dashboard(self):
+        """Heurística 8 e UX-03: nos relatórios com dados, KPIs (até 4) e os gráficos do guia."""
         tipos = {
-            "atividades-docente": "barras",
-            "membros-externos": "barras",
-            "producao-tccs": "barras",
-            "artigos": None,
-            "formacao-evasao": "empilhado",
-            "historico-nucomp": "linhas",
+            "atividades-docente": {"agrupado"},
+            "membros-externos": {"pizza"},
+            "producao-tccs": {"barras"},
+            "artigos": set(),
+            "formacao-evasao": {"empilhado"},
+            "historico-nucomp": {"pizza", "colunas", "agrupado"},
         }
-        for id, tipo in tipos.items():
+        for id, esperados in tipos.items():
             with self.subTest(relatorio=id):
                 resposta = self.abrir(id)
                 relatorio = resposta.context["relatorio"]
                 self.assertLessEqual(len(relatorio.kpis), 4)
-                self.assertEqual(relatorio.grafico.tipo if relatorio.grafico else None, tipo)
+                presentes = {g.tipo for g in relatorio.todos_os_graficos()}
+                self.assertTrue(esperados <= presentes, (esperados, presentes))
                 html = resposta.content.decode()
-                graficos_na_tela = html.count('role="img"')
-                self.assertEqual(graficos_na_tela, 1 if tipo else 0)
+                self.assertEqual(html.count('role="img"'), len(relatorio.todos_os_graficos()))
+
+    def test_historico_sem_series_de_escalas_incompativeis_no_mesmo_eixo(self):
+        """UX-03: o Histórico não usa mais linhas de escalas diferentes no mesmo SVG."""
+        relatorio = self.abrir("historico-nucomp").context["relatorio"]
+        self.assertNotIn("linhas", {g.tipo for g in relatorio.todos_os_graficos()})
 
     def test_layout_unico(self):
         """Heurísticas 1, 4 e 10: mesmas peças e na mesma ordem nos 6."""
         pecas = (
-            'class="rel-menu"',
             "rel-acoes",
             "rel-frase",
             "data-filtros",
@@ -415,7 +419,7 @@ class TesteApresentacao(TesteRelatorios):
         """Research R9: o pt-br não troca o ponto de `width` e `points`."""
         self.assertNotRegex(self.abrir("formacao-evasao").content.decode(), r"width: \d+,\d+%")
         html = self.abrir("historico-nucomp").content.decode()
-        self.assertRegex(html, r'<polyline[^>]+points="\d+\.\d+,\d+\.\d+"')
+        self.assertRegex(html, r'<rect x="\d+\.\d+" y="\d+\.\d+"')
 
     def test_conteudo_hostil_escapado_nos_atributos(self):
         """Research R9: aria-label, title e texto sempre com autoescape."""
@@ -430,7 +434,9 @@ class TesteApresentacao(TesteRelatorios):
     def test_funciona_sem_javascript(self):
         """Research R8: botão Aplicar e sub-listas abertas, sem `hidden` no servidor."""
         html = self.abrir("atividades-docente").content.decode()
-        self.assertIn(">Aplicar<", html.replace('<span class="ms">filter_list</span>', ">"))
+        self.assertIn(
+            ">Aplicar<", html.replace('<span class="ms" aria-hidden="true">filter_list</span>', ">")
+        )
         self.assertIn('aria-expanded="true"', html)
         self.assertNotIn("<tr hidden", html)
 

@@ -8,7 +8,7 @@
 {% block cabecalho %}Ativar conta{% endblock %}
 {% block conteudo %}
 {% if erro %}
-  <div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>
+  <div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>
   <div class="links">
     <a href="{% url 'cadastro:primeiro_acesso' %}">Primeiro acesso</a>
     <a href="{% url 'cadastro:entrar' %}">Voltar ao login</a>

@@ -11,7 +11,7 @@ vale para a tela e para os arquivos.
 [RBN-CAD-14.1][RBN-DEF-01.5]
 """
 
-from collections import defaultdict
+from collections import Counter, defaultdict
 
 from django.db.models import Case, IntegerField, OuterRef, Subquery, Value, When
 from django.db.models.functions import Coalesce
@@ -24,8 +24,8 @@ from sigtcc.apps.defesa.models import BancaDefesa, Defesas
 from sigtcc.apps.defesa.services_defesa import PAPEIS_TITULARES
 from sigtcc.apps.defesa.services_ouvintes import ouvintes_das_defesas
 
-from . import mensagens
-from .estrutura import Coluna, Linha, Relatorio, SubLista
+from . import graficos, mensagens
+from .estrutura import Coluna, Kpi, Linha, Relatorio, SubLista
 from .registro import relatorio
 from .services_relatorios import ultimo_status
 
@@ -140,8 +140,36 @@ def defesas_realizadas(usuario, filtros):
                 }
             )
         )
+    por_parecer = Counter(sessao.def_parecer for sessao in sessoes if sessao.def_parecer)
+    por_modalidade = Counter(
+        sessao.def_tcc.tcc_modalidade for sessao in sessoes if sessao.def_tcc.tcc_modalidade
+    )
+    cores = ("verde", "azul", "teal", "vermelho")
+    extras = [
+        graficos.com_titulo(
+            graficos.pizza(
+                [
+                    (parecer, quantidade, cores[i % len(cores)])
+                    for i, (parecer, quantidade) in enumerate(sorted(por_parecer.items()))
+                ]
+            ),
+            "Parecer das bancas",
+        ),
+        graficos.com_titulo(
+            graficos.barras(list(por_modalidade.items()), cor="roxo"), "Modalidade do TCC"
+        ),
+    ]
     return Relatorio(
-        colunas=_COLUNAS_DEFESAS, linhas=tuple(linhas), como_calculado=mensagens.COMO_DEFESAS
+        colunas=_COLUNAS_DEFESAS,
+        linhas=tuple(linhas),
+        kpis=(
+            Kpi("Defesas Realizadas", len(linhas)),
+            Kpi("Aprovados", por_parecer["Aprovado"] + por_parecer["Aprovado com Correções"]),
+            Kpi("Aprovados para TCC 2", por_parecer["Aprovado para TCC 2"]),
+            Kpi("Reprovados", por_parecer["Reprovado"]),
+        ),
+        graficos=tuple(g for g in extras if g is not None) if por_parecer else (),
+        como_calculado=mensagens.COMO_DEFESAS,
     )
 
 
@@ -212,9 +240,37 @@ def turmas_alunos(usuario, filtros):
         )
         for turma in turmas
     )
+    criticos = {turma.pk: 0 for turma in turmas}
+    for vinculo in vinculos:
+        if vinculo.status in STATUS_CRITICOS:
+            criticos[vinculo.mat_tur_id] += 1
+    total_alunos = sum(len(alunos[turma.pk]) for turma in turmas)
+    barras = [
+        (
+            turma.tur_identificador,
+            (len(alunos[turma.pk]) - criticos[turma.pk], criticos[turma.pk]),
+        )
+        for turma in turmas
+        if alunos[turma.pk]
+    ]
     return Relatorio(
         colunas=_COLUNAS_TURMAS,
         linhas=linhas,
+        kpis=(
+            Kpi("Turmas", len(turmas)),
+            Kpi("Total de Alunos", total_alunos),
+            Kpi("Em Situação Crítica", sum(criticos.values())),
+        ),
+        graficos=(
+            (
+                graficos.com_titulo(
+                    graficos.empilhado(barras, (("Regulares", "azul"), ("Críticos", "vermelho"))),
+                    "Alunos regulares e críticos por turma",
+                ),
+            )
+            if barras
+            else ()
+        ),
         como_calculado=mensagens.COMO_TURMAS,
         rotulo_linha="turma",
     )
@@ -307,9 +363,33 @@ def aluno_orientador(usuario, filtros):
         )
         for vinculo in vinculos
     )
+    por_status = Counter(vinculo.status for vinculo in vinculos)
+    aprovados = por_status[StatusTCC.APROVADO_PARA_TCC_2]
+    em_andamento = por_status[StatusTCC.EM_ANDAMENTO]
+    sem_proposta = por_status[StatusTCC.SEM_PROPOSTA]
+    outros = len(linhas) - aprovados - em_andamento - sem_proposta
+    pizza = graficos.pizza(
+        [
+            ("Aprovado para TCC 2", aprovados, "verde"),
+            ("Em Andamento", em_andamento, "azul"),
+            ("Sem Proposta", sem_proposta, "cinza"),
+            ("Outros", outros, "amarelo"),
+        ]
+    )
     return Relatorio(
         colunas=_COLUNAS_ALUNO_ORIENTADOR,
         linhas=linhas,
+        kpis=(
+            Kpi("Alunos TCC 1", len(linhas)),
+            Kpi("Aprovados para TCC 2", aprovados),
+            Kpi(
+                "Sem Orientador",
+                sum(1 for linha in linhas if linha.valores["orientador"] == SEM_ORIENTADOR),
+            ),
+        ),
+        graficos=(
+            (graficos.com_titulo(pizza, "Status do TCC dos alunos de TCC 1"),) if pizza else ()
+        ),
         como_calculado=mensagens.COMO_ALUNO_ORIENTADOR,
     )
 
@@ -365,9 +445,27 @@ def horas_ouvintes(usuario, filtros):
             "horas": HORAS_POR_PRESENCA * len(linhas),
         }
     )
+    por_ouvinte = Counter()
+    for linha in linhas:
+        por_ouvinte[linha.valores["ouvinte"]] += linha.valores["horas"]
+    top = por_ouvinte.most_common(10)
     return Relatorio(
         colunas=_COLUNAS_HORAS,
         linhas=linhas,
+        kpis=(
+            Kpi("Presenças", len(linhas)),
+            Kpi("Total de Horas", HORAS_POR_PRESENCA * len(linhas)),
+            Kpi("Ouvintes Distintos", len(por_ouvinte)),
+        ),
+        graficos=(
+            (
+                graficos.com_titulo(
+                    graficos.barras(top, cor="teal"), "Horas por ouvinte (10 maiores)"
+                ),
+            )
+            if top
+            else ()
+        ),
         totais=(total,) if linhas else (),
         como_calculado=mensagens.COMO_HORAS,
     )

@@ -14,32 +14,31 @@
 {% block conteudo %}
 <div class="flex entre flex-wrap">
   <h2 class="pg">Minhas bancas</h2>
-  <a class="btn" href="{% url 'defesa:criterios' %}"><span class="ms">rule</span>Critérios de avaliação</a>
+  <a class="btn" href="{% url 'defesa:criterios' %}"><span class="ms" aria-hidden="true">rule</span>Critérios de avaliação</a>
 </div>
 <div class="tabela-wrap mt16">
   <table class="tabela larga">
-    <thead><tr><th>Data</th><th>Horário</th><th>Papel na banca</th><th>Aluno</th><th>Título</th><th>Status</th><th>Avaliação</th><th>Ações</th></tr></thead>
+    <thead><tr><th>Data e Horário</th><th>Papel na banca</th><th>Aluno</th><th>Título</th><th>Status</th><th>Avaliação</th><th>Ações</th></tr></thead>
     <tbody>
       {% for b in bancas %}
       <tr{% if b.pendente %} class="pendente"{% endif %}>
-        <td class="nw"><a href="{% url 'defesa:sessao' b.sessao.pk %}">{{ b.sessao.def_data|date:"d/m/Y" }}</a></td>
-        <td class="nw">{{ b.sessao|horario }}</td>
+        <td class="nw"><a href="{% url 'defesa:sessao' b.sessao.pk %}">{{ b.sessao.def_data|date:"d/m/Y" }}</a><small class="sec">{{ b.sessao|horario }}</small></td>
         <td>{{ b.papel }}</td>
         <td class="texto">{{ b.sessao.def_tcc.tcc_alu.alu.usu_nome }}</td>
         <td class="texto">{{ b.sessao.def_tcc.tcc_titulo }}</td>
         <td><span class="chip {{ b.sessao.def_status|cor_status_sessao }}">{{ b.sessao.def_status }}</span></td>
         <td>{% if b.pendente %}<b>Pendente</b> · {% endif %}{{ b.estado|default:"—" }}</td>
         <td>
-          <div class="flex flex-wrap">
-            {% if b.documento %}<a class="btn txt" href="{{ b.documento }}" target="_blank" rel="noopener"><span class="ms">description</span>Documento</a>{% endif %}
-            <a class="btn txt" href="{% url 'defesa:criterios' %}"><span class="ms">rule</span>Critérios de avaliação</a>
-            {% if b.membro_efetivo %}<a class="btn" href="{% url 'defesa:avaliacao' b.sessao.pk %}"><span class="ms">rate_review</span>Avaliar</a>{% endif %}
-            {% if b.declaracao %}<a class="btn txt" href="{% url 'defesa:declaracao' b.sessao.pk %}"><span class="ms">description</span>Declaração</a>{% endif %}
+          <div class="acoes compactas">
+            {% if b.documento %}<a class="btn txt" href="{{ b.documento }}" target="_blank" rel="noopener"><span class="ms" aria-hidden="true">description</span>Documento</a>{% endif %}
+            <a class="btn txt" href="{% url 'defesa:criterios' %}"><span class="ms" aria-hidden="true">rule</span>Critérios de avaliação</a>
+            {% if b.membro_efetivo %}<a class="btn" href="{% url 'defesa:avaliacao' b.sessao.pk %}"><span class="ms" aria-hidden="true">rate_review</span>Avaliar</a>{% endif %}
+            {% if b.declaracao %}<a class="btn txt" href="{% url 'defesa:declaracao' b.sessao.pk %}"><span class="ms" aria-hidden="true">description</span>Declaração</a>{% endif %}
           </div>
         </td>
       </tr>
       {% empty %}
-      <tr><td colspan="8" class="muted">{{ sem_bancas }}</td></tr>
+      <tr><td colspan="7" class="muted">{{ sem_bancas }}</td></tr>
       {% endfor %}
     </tbody>
   </table>

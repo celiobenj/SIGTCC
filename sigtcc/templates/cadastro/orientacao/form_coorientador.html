@@ -13,7 +13,7 @@
 {% block titulo %}{{ titulo }} · SIGTCC{% endblock %}
 {% block conteudo %}
 <section class="cartao mt16" style="max-width:640px">
-  <header><span class="ms">person_add</span><h3>{{ titulo }}</h3></header>
+  <header><span class="ms" aria-hidden="true">person_add</span><h3>{{ titulo }}</h3></header>
   {% if anterior %}<p class="muted">Substitui: {% if anterior.coo_doc_id %}{{ anterior.coo_doc.doc.usu_nome }}{% else %}{{ anterior.coo_cext.cext_nome }}{% endif %}</p>{% endif %}
   <form method="post" novalidate>
     {% csrf_token %}

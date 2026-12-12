@@ -11,7 +11,7 @@
 <div class="cartao mt16">
   <form method="post" novalidate>
     {% csrf_token %}
-    {% for erro in form.non_field_errors %}<div class="alerta erro" role="alert"><span class="ms">error</span><span class="texto">{{ erro }}</span></div>{% endfor %}
+    {% for erro in form.non_field_errors %}<div class="alerta erro" role="alert"><span class="ms" aria-hidden="true">error</span><span class="texto">{{ erro }}</span></div>{% endfor %}
     {{ form.voltar }}
     {% include "includes/campo.html" with campo=form.nome %}
     {% include "includes/campo.html" with campo=form.email %}

@@ -4,16 +4,17 @@
   Folha de Aprovação (PDF), com ?origem=meu_tcc (a recusa volta a esta aba). O Aluno não baixa a
   Ata Final, que traz as notas individuais. Tudo vem de services_documentos.documentos_do_aluno; sem regra aqui.
   Uso: {% include "defesa/_documentos_aluno.html" with documentos=documentos_defesa %}
+  UX-08: agora é um bloco (h4) dentro do cartão Defesa de Meu TCC (US-51, passo 2).
   [US-28][RBN-DEF-07.1][RBN-DEF-07.2][RBN-DEF-07.3]
 {% endcomment %}
 {% if documentos %}
-<div class="cartao mt16" data-documentos-defesa>
-  <h3>Documentos da defesa</h3>
+<div class="bloco-defesa" data-documentos-defesa>
+  <h4>Documentos da defesa</h4>
   {% for item in documentos %}
   <div class="dado"><span>Defesa de {{ item.data_defesa }}</span><b>{{ item.parecer }}</b></div>
   {% if item.folha %}
   <div class="flex flex-wrap mt16">
-    <a class="btn txt" href="{% url 'defesa:folha_aprovacao' item.def_id %}?origem=meu_tcc"><span class="ms">picture_as_pdf</span>Folha de Aprovação (PDF)</a>
+    <a class="btn txt" href="{% url 'defesa:folha_aprovacao' item.def_id %}?origem=meu_tcc"><span class="ms" aria-hidden="true">picture_as_pdf</span>Folha de Aprovação (PDF)</a>
   </div>
   {% endif %}
   {% endfor %}

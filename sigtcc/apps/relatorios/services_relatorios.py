@@ -51,7 +51,7 @@ from sigtcc.apps.defesa.models import BancaDefesa, Defesas
 from sigtcc.apps.defesa.services_defesa import PAPEIS_TITULARES
 
 from . import graficos, mensagens
-from .estrutura import Coluna, Kpi, Linha, Relatorio, SubLista, link_seguro
+from .estrutura import Coluna, GrupoTela, Kpi, Linha, Relatorio, SubLista, link_seguro
 from .forms import FiltroRelatorioForm
 from .registro import relatorio
 
@@ -328,17 +328,52 @@ def _kpis_de_atividades(filtros, linhas):
     )
 
 
-def _grafico_de_bancas(filtros, linhas):
-    """Bancas por docente, só na gestão e só com quem tem banca; sem nenhuma, sem gráfico.
-
-    [US-31][FR-072]
+def _graficos_de_atividades(filtros, linhas):
+    """Gestão: barras agrupadas por docente (Orientações, Coorientações, Bancas); visão de um só
+    docente: pizza da composição das atividades. [UX-03]
     """
-    itens = [
-        (linha.valores["docente"], linha.valores["bancas"])
-        for linha in linhas
-        if linha.valores["bancas"]
-    ]
-    return graficos.barras(itens) if filtros.gestao and itens else None
+    if filtros.gestao:
+        com_atividade = [
+            linha.valores
+            for linha in linhas
+            if linha.valores["tcc1"]
+            or linha.valores["tcc2"]
+            or linha.valores["coorientacoes"]
+            or linha.valores["bancas"]
+        ][:8]
+        agrupado = graficos.agrupado(
+            [v["docente"] for v in com_atividade],
+            [
+                {
+                    "rotulo": "Orientações",
+                    "valores": [v["tcc1"] + v["tcc2"] for v in com_atividade],
+                    "cor": "azul",
+                },
+                {
+                    "rotulo": "Coorientações",
+                    "valores": [v["coorientacoes"] for v in com_atividade],
+                    "cor": "teal",
+                },
+                {
+                    "rotulo": "Bancas",
+                    "valores": [v["bancas"] for v in com_atividade],
+                    "cor": "verde",
+                },
+            ],
+        )
+        return (graficos.com_titulo(agrupado, "Atividades por docente"),) if agrupado else ()
+    if not linhas:
+        return ()
+    v = linhas[0].valores
+    fatias = graficos.pizza(
+        [
+            ("Orientandos TCC 1", v["tcc1"], "azul"),
+            ("Orientandos TCC 2", v["tcc2"], "roxo"),
+            ("Coorientações", v["coorientacoes"], "teal"),
+            ("Bancas", v["bancas"], "verde"),
+        ]
+    )
+    return (graficos.com_titulo(fatias, "Composição das atividades"),) if fatias else ()
 
 
 @relatorio(
@@ -378,7 +413,9 @@ def atividades_docente(usuario, filtros):
         colunas=_COLUNAS_ATIVIDADES,
         linhas=tuple(linhas),
         kpis=_kpis_de_atividades(filtros, linhas),
-        grafico=_grafico_de_bancas(filtros, linhas),
+        # Sem o gráfico de bancas por docente (decisão da revisão): o gráfico de atividades já
+        # mostra as bancas ao lado das orientações. [US-31]
+        graficos=_graficos_de_atividades(filtros, linhas),
         como_calculado=mensagens.COMO_ATIVIDADES,
         tem_registros=doc_id is not None or alguem_ativo,
         rotulo_linha="docente",
@@ -447,6 +484,19 @@ def _rotulos_do_agrupamento(filtros, contagens):
     if filtros.agrupar_por == "modalidade":
         return [ModalidadeTCC.MONOGRAFIA.value, ModalidadeTCC.ARTIGO_CIENTIFICO.value]
     return _nomes_de_curso(filtros)
+
+
+_CORES_DE_FATIA = ("azul", "verde", "teal", "roxo", "amarelo", "cinza", "vermelho")
+
+
+def _pizza_de_producao(itens):
+    """Participação de cada grupo no total de trabalhos, de 2 a 7 grupos. [UX-03]"""
+    if not 2 <= len(itens) <= len(_CORES_DE_FATIA):
+        return ()
+    fatias = graficos.pizza(
+        [(rotulo, valor, _CORES_DE_FATIA[i]) for i, (rotulo, valor) in enumerate(itens)]
+    )
+    return (graficos.com_titulo(fatias, "Participação no total de trabalhos"),) if fatias else ()
 
 
 @relatorio(
@@ -519,6 +569,7 @@ def producao_tccs(usuario, filtros):
             Kpi("Sem Sucesso", soma["sem_sucesso"]),
         ),
         grafico=graficos.barras(itens) if itens else None,
+        graficos=_pizza_de_producao(itens),
         como_calculado=mensagens.COMO_PRODUCAO,
         tem_registros=soma["total"] > 0,
     )
@@ -574,6 +625,26 @@ def _linha_de_artigo(tcc):
     )
 
 
+def _graficos_de_artigos(com_artigo):
+    """Rosca por Status de Submissão e barras por Estrato Qualis/CAPES. [UX-03]"""
+    por_status = Counter(a.art_status_submissao for a in com_artigo if a.art_status_submissao)
+    por_qualis = Counter(a.art_qualis_capes for a in com_artigo if a.art_qualis_capes)
+    extras = []
+    if por_status:
+        itens = [
+            (rotulo, valor, _CORES_DE_FATIA[i % len(_CORES_DE_FATIA)])
+            for i, (rotulo, valor) in enumerate(sorted(por_status.items()))
+        ]
+        extras.append(graficos.com_titulo(graficos.pizza(itens), "Status de Submissão"))
+    if por_qualis:
+        extras.append(
+            graficos.com_titulo(
+                graficos.barras(list(por_qualis.items()), cor="teal"), "Estrato Qualis/CAPES"
+            )
+        )
+    return tuple(extras)
+
+
 @relatorio(
     id="artigos",
     nome="Artigos",
@@ -614,8 +685,24 @@ def artigos(usuario, filtros):
             Kpi(
                 "Homologados", sum(a.art_homologacao == Homologacao.HOMOLOGADO for a in com_artigo)
             ),
+            Kpi(
+                "Em Análise",
+                # Conta o aproveitamento "Em Análise" gravado no artigo (Homologacao.EM_ANALISE).
+                sum(a.art_homologacao == Homologacao.EM_ANALISE for a in com_artigo),
+            ),
         ),
+        graficos=_graficos_de_artigos(com_artigo),
         como_calculado=mensagens.COMO_ARTIGOS,
+        # UX-01 (US-88, passo 5): na tela, Orientador e Estrato Qualis/CAPES ficam abaixo de Aluno
+        # e Veículo; a exportação mantém as 8 colunas.
+        grupos_tela=(
+            GrupoTela("Título do TCC", ("titulo",)),
+            GrupoTela("Aluno e Orientador", ("aluno", "orientador")),
+            GrupoTela("Veículo e Estrato Qualis/CAPES", ("veiculo", "qualis")),
+            GrupoTela("Status de Submissão", ("status",)),
+            GrupoTela("Aproveitamento", ("aproveitamento",)),
+            GrupoTela("Link ou DOI", ("link",)),
+        ),
     )
 
 
@@ -647,6 +734,21 @@ def _nomes_de_curso(filtros):
     if filtros.cur_id is not None:
         cursos = cursos.filter(pk=filtros.cur_id)
     return list(cursos.values_list("cur_nome", flat=True))
+
+
+def _pizza_de_formacao(filtros, soma):
+    """Com um curso só, pizza das 4 situações, que somam 100% dos matriculados. [UX-03]"""
+    if filtros.cur_id is None:
+        return ()
+    fatias = graficos.pizza(
+        [
+            ("Sem Proposta", soma["sem_proposta"], "cinza"),
+            ("Ativos", soma["ativos"], "azul"),
+            ("Com Sucesso", soma["com_sucesso"], "verde"),
+            ("Sem Sucesso", soma["sem_sucesso"], "vermelho"),
+        ]
+    )
+    return (graficos.com_titulo(fatias, "Situação dos matriculados"),) if fatias else ()
 
 
 @relatorio(
@@ -735,6 +837,7 @@ def formacao_evasao(usuario, filtros):
             Kpi("Sem Sucesso", soma["sem_sucesso"]),
         ),
         grafico=graficos.empilhado(barras, _LEGENDA_FORMACAO),
+        graficos=_pizza_de_formacao(filtros, soma),
         como_calculado=mensagens.COMO_FORMACAO,
         tem_registros=soma["matriculados"] > 0,
     )
@@ -853,48 +956,85 @@ def historico_nucomp(usuario, filtros):
         colunas=_COLUNAS_HISTORICO,
         linhas=linhas,
         kpis=_kpis_do_ultimo_periodo(linhas),
-        grafico=_grafico_do_historico(linhas),
+        graficos=_graficos_do_historico(linhas),
         como_calculado=mensagens.COMO_HISTORICO,
     )
 
 
+def _variacao(atual, anterior, periodo):
+    """Comparação com o período anterior: "+35 vs 2026/1", "= vs 2026/1". [UX-03]"""
+    diferenca = atual - anterior
+    sinal = "=" if diferenca == 0 else f"{diferenca:+d}"
+    return f"{sinal} vs {periodo}"
+
+
 def _kpis_do_ultimo_periodo(linhas):
-    """KPIs do período mais recente. [US-32 A][FR-072]"""
+    """KPIs do período mais recente, com a variação sobre o período anterior. [US-32 A][FR-072]"""
     if not linhas:
         return ()
     ultimo = linhas[-1].valores
+    anterior = linhas[-2].valores if len(linhas) > 1 else None
+
+    def kpi(rotulo, chave):
+        detalhe = _variacao(ultimo[chave], anterior[chave], anterior["periodo"]) if anterior else ""
+        return Kpi(rotulo, ultimo[chave], detalhe)
+
     return (
-        Kpi("Vinculados", ultimo["vinculados"]),
-        Kpi("Defesas", ultimo["defesas"]),
-        Kpi("Artigos", ultimo["artigos"]),
-        Kpi("Desistências", ultimo["desistencias"]),
+        kpi("Vinculados", "vinculados"),
+        kpi("Defesas", "defesas"),
+        kpi("Artigos", "artigos"),
+        kpi("Desistências", "desistencias"),
     )
 
 
-def _grafico_do_historico(linhas):
-    """Linhas por período; Artigos em `--teal` tracejado, porque `--roxo` é de Membros Externos
-    (research R9). [US-32 A][FR-072][FR-073]
+def _graficos_do_historico(linhas):
+    """Pizza do período mais recente (Vinculados = Defesas + Desistências + Demais; Artigos pode
+    se sobrepor e fica de fora), colunas de Vinculados por período e barras agrupadas dos
+    desfechos, cada bloco com escala própria, sem rótulos sobrepostos. [UX-03]
     """
     if not linhas:
-        return None
-
-    def serie(rotulo, chave, cor, tracejada=False):
-        return {
-            "rotulo": rotulo,
-            "valores": [linha.valores[chave] for linha in linhas],
-            "cor": cor,
-            "tracejada": tracejada,
-        }
-
-    return graficos.linhas(
-        [linha.valores["periodo"] for linha in linhas],
+        return ()
+    ultimo = linhas[-1].valores
+    demais = max(0, ultimo["vinculados"] - ultimo["defesas"] - ultimo["desistencias"])
+    periodos = [linha.valores["periodo"] for linha in linhas]
+    pizza = graficos.pizza(
         [
-            serie("Alunos Vinculados", "vinculados", "azul"),
-            serie("Defesas Realizadas", "defesas", "verde"),
-            serie("Artigos Publicados", "artigos", "teal", tracejada=True),
-            serie("Desistências", "desistencias", "vermelho"),
-        ],
+            ("Defesas Realizadas", ultimo["defesas"], "verde"),
+            ("Desistências", ultimo["desistencias"], "vermelho"),
+            ("Demais vinculados", demais, "azul"),
+        ]
     )
+    extras = [
+        graficos.com_titulo(pizza, f"Alunos Vinculados em {ultimo['periodo']}"),
+        graficos.com_titulo(
+            graficos.colunas(periodos, [linha.valores["vinculados"] for linha in linhas]),
+            "Alunos Vinculados por período",
+        ),
+        graficos.com_titulo(
+            graficos.agrupado(
+                periodos,
+                [
+                    {
+                        "rotulo": "Defesas Realizadas",
+                        "valores": [linha.valores["defesas"] for linha in linhas],
+                        "cor": "verde",
+                    },
+                    {
+                        "rotulo": "Artigos Publicados",
+                        "valores": [linha.valores["artigos"] for linha in linhas],
+                        "cor": "teal",
+                    },
+                    {
+                        "rotulo": "Desistências",
+                        "valores": [linha.valores["desistencias"] for linha in linhas],
+                        "cor": "vermelho",
+                    },
+                ],
+            ),
+            "Desfechos por período",
+        ),
+    ]
+    return tuple(g for g in extras if g is not None)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -911,6 +1051,17 @@ _COLUNAS_MEMBROS = (
     ),
 )
 _CAMPO_INSTITUICAO = "ban_usu__membrosexternos__mem_instituicao"
+
+
+def _pizza_de_membros(pessoas):
+    """Proporção entre docentes do NUCOMP e Membros Externos nas bancas. [UX-03]"""
+    fatias = graficos.pizza(
+        [
+            (mensagens.ROTULO_DOCENTES_NUCOMP, pessoas["docentes"], "azul"),
+            (mensagens.ROTULO_MEMBROS_EXTERNOS, pessoas["externos"], "roxo"),
+        ]
+    )
+    return (graficos.com_titulo(fatias, "Docentes do NUCOMP e Membros Externos"),) if fatias else ()
 
 
 @relatorio(
@@ -965,8 +1116,10 @@ def membros_externos(usuario, filtros):
         kpis=(
             Kpi(mensagens.ROTULO_DOCENTES_NUCOMP, pessoas["docentes"]),
             Kpi(mensagens.ROTULO_MEMBROS_EXTERNOS, pessoas["externos"]),
+            Kpi("Instituições Externas", len(instituicoes)),
         ),
         grafico=graficos.barras(instituicoes, cor="roxo") if instituicoes else None,
+        graficos=_pizza_de_membros(pessoas),
         como_calculado=mensagens.COMO_MEMBROS,
         tem_registros=bool(pessoas["docentes"] or pessoas["externos"]),
     )

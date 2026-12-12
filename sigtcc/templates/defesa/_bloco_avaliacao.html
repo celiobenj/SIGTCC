@@ -9,7 +9,7 @@
 {% endcomment %}
 {% if visao.mostra_bloco %}
 <section class="cartao mt16" data-bloco-avaliacao>
-  <header><span class="ms">rate_review</span><h3>Avaliação da banca</h3></header>
+  <header><span class="ms" aria-hidden="true">rate_review</span><h3>Avaliação da banca</h3></header>
   {% if not visao.liberado %}
   <div class="tabela-wrap">
     <table class="tabela">
@@ -27,9 +27,9 @@
   {% if visao.propria %}
   <div class="dado mt16"><span>Minha avaliação</span><b>{{ visao.propria.estado }}{% if visao.propria.nota_individual is not None %} · nota individual {{ visao.propria.nota_individual|floatformat:1 }}{% endif %}</b></div>
   <div class="flex flex-wrap mt16">
-    <a class="btn" href="{% url 'defesa:avaliacao' sessao.pk %}"><span class="ms">rate_review</span>Avaliar</a>
+    <a class="btn" href="{% url 'defesa:avaliacao' sessao.pk %}"><span class="ms" aria-hidden="true">rate_review</span>Avaliar</a>
     {% if visao.propria.pode_reabrir %}
-    <form method="post" action="{% url 'defesa:reabrir_avaliacao' sessao.pk %}">{% csrf_token %}<button type="submit" class="btn"><span class="ms">lock_open</span>Reabrir minha avaliação</button></form>
+    <form method="post" action="{% url 'defesa:reabrir_avaliacao' sessao.pk %}">{% csrf_token %}<button type="submit" class="btn"><span class="ms" aria-hidden="true">lock_open</span>Reabrir minha avaliação</button></form>
     {% endif %}
   </div>
   {% endif %}

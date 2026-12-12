@@ -7,6 +7,6 @@
 {% url 'cadastro:meu_tcc' turma.pk as url_meu_tcc %}
 {% url 'cadastro:minhas_entregas' turma.pk as url_atividades %}
 <nav class="seg mt16" aria-label="Seções da turma">
-  <a class="{% if ativa == 'meu_tcc' %}ativo{% endif %}" href="{{ url_meu_tcc }}"{% if ativa == 'meu_tcc' %} aria-current="page"{% endif %}><span class="ms">description</span>Meu TCC</a>
-  <a class="{% if ativa == 'atividades' %}ativo{% endif %}" href="{{ url_atividades }}"{% if ativa == 'atividades' %} aria-current="page"{% endif %}><span class="ms">assignment</span>Entregas</a>
+  <a class="{% if ativa == 'meu_tcc' %}ativo{% endif %}" href="{{ url_meu_tcc }}"{% if ativa == 'meu_tcc' %} aria-current="page"{% endif %}><span class="ms" aria-hidden="true">description</span>Meu TCC</a>
+  <a class="{% if ativa == 'atividades' %}ativo{% endif %}" href="{{ url_atividades }}"{% if ativa == 'atividades' %} aria-current="page"{% endif %}><span class="ms" aria-hidden="true">assignment</span>Entregas</a>
 </nav>

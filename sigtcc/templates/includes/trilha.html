@@ -1,0 +1,12 @@
+{% comment %}
+  Trilha "onde estou" das telas filhas (UX-11), no estilo .crumb do protótipo de 17/10.
+  Uso: {% include "includes/trilha.html" with n1="Turmas" u1=url n2="ECP-TCC1" u2=url n3="Painel do aluno" %}
+  O último nível (n3, ou n2 sem n3) é a tela atual e não é link. [UX-11]
+{% endcomment %}
+<nav class="trilha-pagina" aria-label="Você está em">
+  <ol>
+    <li>{% if u1 %}<a href="{{ u1 }}">{{ n1 }}</a>{% else %}{{ n1 }}{% endif %}</li>
+    {% if n2 %}<li>{% if u2 %}<a href="{{ u2 }}">{{ n2 }}</a>{% else %}<span aria-current="page">{{ n2 }}</span>{% endif %}</li>{% endif %}
+    {% if n3 %}<li><span aria-current="page">{{ n3 }}</span></li>{% endif %}
+  </ol>
+</nav>

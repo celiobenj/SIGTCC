@@ -8,8 +8,8 @@
 {% endcomment %}
 {% if ouvintes.pode_ver or ouvintes.pode_editar or ouvintes.aviso %}
 <section class="cartao mt16" data-bloco-ouvintes>
-  <header><span class="ms">how_to_reg</span><h3>Ouvintes</h3></header>
-  {% if ouvintes.aviso %}<div class="alerta info" role="status"><span class="ms">info</span><span class="texto">{{ ouvintes.aviso }}</span></div>{% endif %}
+  <header><span class="ms" aria-hidden="true">how_to_reg</span><h3>Ouvintes</h3></header>
+  {% if ouvintes.aviso %}<div class="alerta info" role="status"><span class="ms" aria-hidden="true">info</span><span class="texto">{{ ouvintes.aviso }}</span></div>{% endif %}
   {% if ouvintes.pode_ver %}
   {% for ouvinte in ouvintes.lista %}
   <div class="dado" data-ouvinte><span>{{ ouvinte.ouv_matricula }}</span><b>{{ ouvinte.ouv_nome }}</b></div>
@@ -18,7 +18,7 @@
   {% endfor %}
   {% endif %}
   {% if ouvintes.pode_editar %}
-  <div class="flex mt16"><a class="btn" href="{% url 'defesa:ouvintes' sessao.pk %}"><span class="ms">how_to_reg</span>Ouvintes</a></div>
+  <div class="flex mt16"><a class="btn" href="{% url 'defesa:ouvintes' sessao.pk %}"><span class="ms" aria-hidden="true">how_to_reg</span>Ouvintes</a></div>
   {% endif %}
 </section>
 {% endif %}

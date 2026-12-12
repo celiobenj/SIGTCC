@@ -8,7 +8,7 @@
   {% for campo in form.hidden_fields %}{{ campo }}{% endfor %}
   {% for campo in form.visible_fields %}{% include "includes/campo.html" with campo=campo %}{% endfor %}
   <div class="flex">
-    <button type="submit" class="btn"><span class="ms">filter_list</span>Aplicar</button>
+    <button type="submit" class="btn"><span class="ms" aria-hidden="true">filter_list</span>Aplicar</button>
     <a class="btn txt" href="{% url 'relatorios:relatorio' registrado.id %}">Limpar filtros</a>
   </div>
 </form>

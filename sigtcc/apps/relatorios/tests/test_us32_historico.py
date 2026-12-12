@@ -148,18 +148,26 @@ class TesteHistorico(TesteRelatorios):
         self.assertEqual(self.linha(self.consulta(), "2026/2")["vinculados"], 1)
         self.assertEqual(self.linha(self.consulta("curso=todos"), "2026/2")["vinculados"], 2)
 
-    def test_kpis_do_ultimo_periodo_e_grafico(self):
-        """FR-072: último período e linhas em SVG, com Artigos tracejado."""
+    def test_kpis_do_ultimo_periodo_e_graficos(self):
+        """FR-072 e UX-03: KPIs do último período; pizza (partição exata), colunas de Vinculados
+        e barras agrupadas dos desfechos, cada uma na sua escala."""
         aluno_com_status(self.t3)
         relatorio = self.consulta()
         self.assertEqual(relatorio.kpis[0].valor, 1)
         self.assertEqual(relatorio.kpis[0].rotulo, "Vinculados")
-        self.assertEqual(relatorio.grafico.tipo, "linhas")
+        self.assertIsNone(relatorio.grafico)
+        tipos = [g.tipo for g in relatorio.graficos]
+        self.assertEqual(tipos, ["pizza", "colunas", "agrupado"])
+        pizza = relatorio.graficos[0]
+        self.assertEqual(pizza.dados["total"], relatorio.kpis[0].valor)
+        self.assertEqual(
+            [item["rotulo"] for item in pizza.dados["legenda"]],
+            ["Defesas Realizadas", "Desistências", "Demais vinculados"],
+        )
         self.client.force_login(self.coordenador)
         resposta = self.client.get(self.url)
-        self.assertContains(resposta, "<polyline", count=4)
-        self.assertContains(resposta, "tracejada")
-        self.assertContains(resposta, 'viewBox="0 0 640 240"')
+        self.assertNotContains(resposta, "<polyline")
+        self.assertContains(resposta, 'role="img"', count=3)
 
     def test_sem_nenhum_periodo(self):
         """Edge Case: segue a E2 da US-32."""

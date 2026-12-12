@@ -138,7 +138,7 @@ class TesteSigiloAntesDaLiberacao(BaseSigilo):
             for proibido in ("7,3", "8,3", "Enviada"):
                 self.assertNotContains(defesas, proibido)
         meu_tcc = self.pagina(self.cenario["aluno"], self.url_meu_tcc)
-        self.assertNotContains(meu_tcc, "Resultado da defesa")
+        self.assertNotContains(meu_tcc, "data-resultado-defesa")
         self.assertNotContains(meu_tcc, "8,3")
 
     def test_professor_da_disciplina_que_e_orientador_ve_como_orientador(self):
@@ -195,7 +195,7 @@ class TesteSigiloDepoisDaLiberacao(BaseSigilo):
             data_limite=datetime(2026, 12, 15, 23, 59),
         )
         pagina = self.pagina(self.cenario["aluno"], self.url_meu_tcc)
-        self.assertContains(pagina, "Resultado da defesa")
+        self.assertContains(pagina, "data-resultado-defesa")
         self.assertContains(pagina, "8,3")
         self.assertContains(pagina, "Aprovado para TCC 2")
         self.assertNotContains(pagina, "Data Limite da Versão Final")
@@ -236,7 +236,7 @@ class TesteResultadoDoAlunoTcc2(BaseSigilo):
         self.versao_final()
         self.liberar_tcc2(Parecer.APROVADO_COM_CORRECOES)
         pagina = self.pagina(self.cenario["aluno"], self.url_meu_tcc)
-        self.assertContains(pagina, "Resultado da defesa")
+        self.assertContains(pagina, "data-resultado-defesa")
         self.assertContains(pagina, "7,0")
         self.assertContains(pagina, "Aprovado com Correções")
         self.assertContains(pagina, "Data Limite da Versão Final</span><b>15/12/2026 23:59")

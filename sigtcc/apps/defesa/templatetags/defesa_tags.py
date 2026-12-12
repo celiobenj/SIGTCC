@@ -7,6 +7,8 @@ nova (os dados vêm de services_defesa.listar_defesas). Só formatação, sem re
 from datetime import datetime
 
 from django import template
+from django.core.exceptions import ObjectDoesNotExist
+from django.utils.html import format_html
 
 from sigtcc.apps.defesa.choices import FormatoSessao, StatusSessao
 from sigtcc.apps.defesa.services_defesa import DURACAO_DA_SESSAO
@@ -24,9 +26,26 @@ def horario(sessao):
 @register.filter
 def lugar(sessao):
     """Local (Presencial) ou Link da Videochamada (Remota). [US-21][US-40][RBN-DEF-01.4]"""
-    if sessao.def_formato == FormatoSessao.PRESENCIAL:
-        return sessao.defesaspresenciais.dep_local
-    return sessao.defesasremotas.der_link
+    # Sem o registro de detalhe (ainda não gravado) devolve vazio em vez de quebrar a tela.
+    try:
+        if sessao.def_formato == FormatoSessao.PRESENCIAL:
+            return sessao.defesaspresenciais.dep_local
+        return sessao.defesasremotas.der_link
+    except ObjectDoesNotExist:
+        return ""
+
+
+@register.filter
+def link_se_url(valor, rotulo=""):
+    """Endereço http(s) vira link que abre em nova aba; qualquer outro texto sai como está
+    (escapado). `rotulo` troca o texto do link (ex.: "Acessar sala"). [UX-12][US-21][US-40]
+    """
+    texto = str(valor or "")
+    if texto.startswith(("https://", "http://")) and not any(c.isspace() for c in texto):
+        return format_html(
+            '<a href="{}" target="_blank" rel="noopener noreferrer">{}</a>', texto, rotulo or texto
+        )
+    return texto
 
 
 # corStatus do protótipo de 17/10: Status da sessão → classe de cor do .chip (azul = marcada,

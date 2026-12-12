@@ -8,11 +8,11 @@
 {% endcomment %}
 {% if documentos.ata or documentos.folha or documentos.declaracao %}
 <section class="cartao mt16" data-bloco-documentos>
-  <header><span class="ms">description</span><h3>Documentos</h3></header>
+  <header><span class="ms" aria-hidden="true">description</span><h3>Documentos</h3></header>
   <div class="flex flex-wrap">
-    {% if documentos.ata %}<a class="btn" href="{% url 'defesa:ata_final' sessao.pk %}"><span class="ms">picture_as_pdf</span>Ata Final (PDF)</a>{% endif %}
-    {% if documentos.folha %}<a class="btn" href="{% url 'defesa:folha_aprovacao' sessao.pk %}"><span class="ms">picture_as_pdf</span>Folha de Aprovação (PDF)</a>{% endif %}
-    {% if documentos.declaracao %}<a class="btn" href="{% url 'defesa:declaracao' sessao.pk %}"><span class="ms">description</span>Declaração</a>{% endif %}
+    {% if documentos.ata %}<a class="btn" href="{% url 'defesa:ata_final' sessao.pk %}"><span class="ms" aria-hidden="true">picture_as_pdf</span>Ata Final (PDF)</a>{% endif %}
+    {% if documentos.folha %}<a class="btn" href="{% url 'defesa:folha_aprovacao' sessao.pk %}"><span class="ms" aria-hidden="true">picture_as_pdf</span>Folha de Aprovação (PDF)</a>{% endif %}
+    {% if documentos.declaracao %}<a class="btn" href="{% url 'defesa:declaracao' sessao.pk %}"><span class="ms" aria-hidden="true">description</span>Declaração</a>{% endif %}
   </div>
 </section>
 {% endif %}

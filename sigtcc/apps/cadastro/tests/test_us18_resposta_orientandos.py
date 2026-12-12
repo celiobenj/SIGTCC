@@ -348,7 +348,8 @@ class OrientandosTest(TesteTurmas):
         self.assertIsNone(linhas[1]["apto"])
         self.assertEqual(linhas[1]["n_atas"], 1)
         resposta = self.client.get(reverse("cadastro:orientacoes"))
-        for coluna in ("Nome do Aluno", "Curso", "Turma", "Título", "Modalidade", "Papel"):
+        # UX-01: colunas fundidas na tela (o dado de cada uma continua visível).
+        for coluna in ("Aluno e Papel", "Turma e Curso", "Título e Modalidade", "Status do TCC"):
             self.assertContains(resposta, coluna)
 
     def test_coorientador_so_atas(self):

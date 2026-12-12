@@ -10,8 +10,8 @@
 <div class="flex entre flex-wrap">
   <h2 class="pg">Turmas</h2>
   <div class="flex flex-wrap">
-    <a class="btn txt" href="{% url 'cadastro:turmas_arquivadas' %}"><span class="ms">inventory_2</span>Turmas arquivadas</a>
-    {% if pode_criar %}<a class="fab" href="{% url 'cadastro:turma_nova' %}"><span class="ms">add</span>Nova turma</a>{% endif %}
+    <a class="btn txt" href="{% url 'cadastro:turmas_arquivadas' %}"><span class="ms" aria-hidden="true">inventory_2</span>Turmas arquivadas</a>
+    {% if pode_criar %}<a class="fab" href="{% url 'cadastro:turma_nova' %}"><span class="ms" aria-hidden="true">add</span>Nova turma</a>{% endif %}
   </div>
 </div>
 {# DF-39-01 (CT-39-06): filtro de Curso só para a Secretaria (US-39). [US-39][RBN-CAD-14.1] #}

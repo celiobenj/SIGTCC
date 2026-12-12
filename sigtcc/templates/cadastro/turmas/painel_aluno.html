@@ -11,17 +11,19 @@
 {% endcomment %}
 {% block titulo %}{{ aluno.alu.usu_nome }} · {{ turma.tur_identificador }} · SIGTCC{% endblock %}
 {% block conteudo %}
+{# UX-11: a trilha leva à turma; o botão Fechar é o único controle de retorno (antes havia dois links para a mesma URL). #}
 <div class="flex entre flex-wrap">
-  <a class="btn txt" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms">arrow_back</span>{{ turma.tur_descricao }} · {{ turma.tur_identificador }}</a>
-  <a class="btn" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms">close</span>Fechar</a>
+  {% url 'cadastro:turma' turma.pk as url_turma %}{% url 'cadastro:turmas' as url_turmas %}
+  {% include "includes/trilha.html" with n1="Turmas" u1=url_turmas n2=turma.tur_identificador u2=url_turma n3="Painel do aluno" %}
+  <a class="btn" href="{% url 'cadastro:turma' turma.pk %}"><span class="ms" aria-hidden="true">close</span>Fechar</a>
 </div>
 <header class="turma-cab">
   <div class="turma-tit">
-    <div class="flex" style="gap:14px">
+    <div class="flex gap14">
       <span class="avatar lg">{{ aluno.alu.usu_nome|slice:":1"|upper }}</span>
       <div>
         <div class="turma-disc">Aluno · {{ turma.tur_descricao }} · {{ turma.tur_identificador }}</div>
-        <h1 style="font-size:26px">{{ aluno.alu.usu_nome }}</h1>
+        <h1 class="h1-painel">{{ aluno.alu.usu_nome }}</h1>
       </div>
     </div>
     <div>{% if tcc %}<span class="chip">{{ tcc.tcc_status }}</span>{% endif %}{% if arquivada %} <span class="chip">Arquivada</span>{% endif %}</div>
@@ -35,11 +37,11 @@
   </div>
   {% if not arquivada %}
   <div class="flex flex-wrap">
-    {% if pode_editar %}<a class="btn" href="{% url 'cadastro:aluno_editar' turma.pk aluno.pk %}{{ volta }}"><span class="ms">edit</span>Editar</a>{% endif %}
-    {% if pode_resetar %}<a class="btn" href="{% url 'cadastro:resetar_primeiro_acesso' aluno.pk %}"><span class="ms">lock_reset</span>{{ texto_resetar }}</a>{% endif %}
-    {% if pode_transferir %}<a class="btn" href="{% url 'cadastro:aluno_transferir' turma.pk aluno.pk %}{{ volta }}"><span class="ms">swap_horiz</span>Transferir</a>{% endif %}
-    {% if pode_encerrar %}<a class="btn perigo" href="{% url 'cadastro:aluno_encerrar' turma.pk aluno.pk %}{{ volta }}"><span class="ms">block</span>Encerrar participação</a>{% endif %}
-    {% if pode_excluir %}<a class="btn perigo" href="{% url 'cadastro:aluno_excluir' turma.pk aluno.pk %}{{ volta }}"><span class="ms">person_remove</span>Excluir da turma</a>{% endif %}
+    {% if pode_editar %}<a class="btn" href="{% url 'cadastro:aluno_editar' turma.pk aluno.pk %}{{ volta }}"><span class="ms" aria-hidden="true">edit</span>Editar</a>{% endif %}
+    {% if pode_resetar %}<a class="btn" href="{% url 'cadastro:resetar_primeiro_acesso' aluno.pk %}"><span class="ms" aria-hidden="true">lock_reset</span>{{ texto_resetar }}</a>{% endif %}
+    {% if pode_transferir %}<a class="btn" href="{% url 'cadastro:aluno_transferir' turma.pk aluno.pk %}{{ volta }}"><span class="ms" aria-hidden="true">swap_horiz</span>Transferir</a>{% endif %}
+    {% if pode_encerrar %}<a class="btn perigo" href="{% url 'cadastro:aluno_encerrar' turma.pk aluno.pk %}{{ volta }}"><span class="ms" aria-hidden="true">block</span>Encerrar participação</a>{% endif %}
+    {% if pode_excluir %}<a class="btn perigo" href="{% url 'cadastro:aluno_excluir' turma.pk aluno.pk %}{{ volta }}"><span class="ms" aria-hidden="true">person_remove</span>Excluir da turma</a>{% endif %}
   </div>
   {% endif %}
 </header>
@@ -48,7 +50,7 @@
 <div class="painel">
   <div class="painel-col">
     <section class="cartao">
-      <header><span class="ms">description</span><h3>Proposta e TCC</h3></header>
+      <header><span class="ms" aria-hidden="true">description</span><h3>Proposta e TCC</h3></header>
       {% if tcc.tcc_titulo %}
       <div class="dado"><span>Título</span><div>{{ tcc.tcc_titulo }}</div></div>
       {% if tcc.tcc_subtitulo %}<div class="dado"><span>Subtítulo</span><div>{{ tcc.tcc_subtitulo }}</div></div>{% endif %}
@@ -61,11 +63,11 @@
       <div class="dado"><span>Título</span><div>Sem Proposta</div></div>
       {% endif %}
       <div class="dado"><span>Status do TCC</span><div><span class="chip">{{ tcc.tcc_status }}</span></div></div>
-      <div class="mt16"><a class="btn txt" href="{% url 'cadastro:historico_status' turma.pk aluno.pk %}"><span class="ms">history</span>Histórico do Status do TCC</a></div>
+      <div class="mt16"><a class="btn txt" href="{% url 'cadastro:historico_status' turma.pk aluno.pk %}"><span class="ms" aria-hidden="true">history</span>Histórico do Status do TCC</a></div>
     </section>
 
     <section class="cartao">
-      <header><span class="ms">assignment</span><h3>Entregas</h3></header>
+      <header><span class="ms" aria-hidden="true">assignment</span><h3>Entregas</h3></header>
       {% if entregas %}
       <div class="tabela-wrap">
         <table class="tabela">
@@ -74,7 +76,7 @@
             {% for e in entregas %}
             <tr>
               <td class="texto">{{ e.marco.tma_titulo }}<br><small class="muted">{{ e.marco.tma_tipo }} · Data Limite {{ e.marco.tma_data_limite|date:"d/m/Y" }}</small></td>
-              <td><span class="chip">{{ e.status }}</span>{% if e.envio %}<br><small class="muted">{{ e.envio.hen_data_envio|date:"d/m/Y H:i" }}</small>{% endif %}</td>
+              <td><div class="status-stack"><span class="chip">{{ e.status }}</span>{% if e.envio %}<small>{{ e.envio.hen_data_envio|date:"d/m/Y H:i" }}</small>{% endif %}</div></td>
               <td>{% if e.envio %}<a href="{{ e.envio.hen_link }}" target="_blank" rel="noopener noreferrer">abrir</a>{% else %}—{% endif %}</td>
             </tr>
             {% endfor %}
@@ -87,13 +89,13 @@
     </section>
 
     <section class="cartao">
-      <header><span class="ms">history_edu</span><h3>Atas</h3><span class="cont">{{ n_atas }} encontro(s)</span></header>
+      <header><span class="ms" aria-hidden="true">history_edu</span><h3>Atas</h3><span class="cont">{{ n_atas }} encontro(s)</span></header>
       <a class="btn txt" href="{% url 'cadastro:atas_painel' turma.pk aluno.pk %}">Ver atas</a>
     </section>
 
     {% if eh_artigo %}
     <section class="cartao">
-      <header><span class="ms">article</span><h3>Publicação</h3></header>
+      <header><span class="ms" aria-hidden="true">article</span><h3>Publicação</h3></header>
       {% if artigo %}
       <div class="dado"><span>Veículo de Publicação</span><div>{{ artigo.art_veiculo_publicacao|default:"—" }}</div></div>
       <div class="dado"><span>Link ou DOI</span><div><a href="{{ artigo.art_link_doi }}" target="_blank" rel="noopener noreferrer">{{ artigo.art_link_doi }}</a></div></div>
@@ -109,12 +111,12 @@
 
   <div class="painel-col">
     <section class="cartao">
-      <header><span class="ms">supervisor_account</span><h3>Orientação e coorientação</h3></header>
+      <header><span class="ms" aria-hidden="true">supervisor_account</span><h3>Orientação e coorientação</h3></header>
       {% include "cadastro/tcc/_secao_orientacao.html" with o=orientacao sem_titulo=True %}
     </section>
 
     <section class="cartao">
-      <header><span class="ms">gavel</span><h3>Defesa</h3></header>
+      <header><span class="ms" aria-hidden="true">gavel</span><h3>Defesa</h3></header>
       {% if defesa %}
       <div class="dado"><span>Status</span><div><span class="chip">{{ defesa.def_status }}</span></div></div>
       <div class="dado"><span>Data</span><div>{{ defesa.def_data|date:"d/m/Y" }}</div></div>
@@ -125,7 +127,7 @@
 
     {% if versao %}
     <section class="cartao">
-      <header><span class="ms">task</span><h3>Versão Final</h3></header>
+      <header><span class="ms" aria-hidden="true">task</span><h3>Versão Final</h3></header>
       <div class="dado"><span>Status de envio</span><div><span class="chip">{{ versao.status }}</span></div></div>
       {% if versao.pode_homologar or versao.pode_devolver %}
       <div class="flex flex-wrap mt16">
