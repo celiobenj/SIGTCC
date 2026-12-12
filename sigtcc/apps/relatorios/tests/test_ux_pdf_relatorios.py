@@ -5,6 +5,7 @@ sem cabeçalho. UX-01: a fusão de colunas de Artigos vale só para a tela.
 [UX-05][UX-01][US-31][US-47][US-88][RBN-REL-02.2]
 """
 
+import base64
 from unittest import mock
 
 from django.template.loader import render_to_string
@@ -13,6 +14,7 @@ from django.urls import reverse
 from sigtcc.apps.cadastro.models import Cursos
 from sigtcc.apps.relatorios import exportacao
 from sigtcc.apps.relatorios.estrutura import Celula
+from sigtcc.apps.relatorios.graficos_pdf import graficos_para_pdf
 from sigtcc.apps.relatorios.tests.apoio_relatorios import TesteRelatorios, cenario_hostil
 
 
@@ -113,9 +115,9 @@ class TesteFusaoDeColunasDeArtigos(TesteRelatorios):
 
 
 class TesteGraficosNoPdf(TesteRelatorios):
-    """O PDF traz os mesmos gráficos da tela, como barras de células coloridas. [UX-05]"""
+    """O PDF traz os mesmos gráficos do dashboard, desenhados em SVG. [UX-05]"""
 
-    def test_converte_cada_tipo_de_grafico_em_barras(self):
+    def test_converte_cada_tipo_de_grafico_em_svg(self):
         from types import SimpleNamespace
 
         from sigtcc.apps.relatorios import graficos
@@ -133,10 +135,12 @@ class TesteGraficosNoPdf(TesteRelatorios):
             ),
         ]
         relatorio = SimpleNamespace(todos_os_graficos=lambda: todos)
-        prontos = exportacao.graficos_para_pdf(relatorio)
+        prontos = graficos_para_pdf(relatorio)
         self.assertEqual([g["titulo"] for g in prontos], ["Barras", "Pizza", "Colunas", "Agrupado"])
-        # A maior barra ocupa 100% e a menor, proporcional.
-        self.assertEqual(prontos[0]["linhas"][0]["barras"][0]["largura"], 100)
-        self.assertEqual(prontos[0]["linhas"][1]["barras"][0]["largura"], 33)
-        self.assertEqual(prontos[1]["linhas"][0]["barras"][0]["texto"], "3 (75,0%)")
-        self.assertEqual(prontos[3]["legenda"][0]["rotulo"], "S")
+        # Cada gráfico vira uma imagem SVG embutida, com tamanho em pontos.
+        for pronto in prontos:
+            self.assertTrue(pronto["uri"].startswith("data:image/svg+xml;base64,"))
+            self.assertGreater(pronto["largura"], 0)
+            self.assertGreater(pronto["altura"], 0)
+        svg = base64.b64decode(prontos[1]["uri"].split(",", 1)[1]).decode()
+        self.assertIn("A: 3 (75,0%)", svg)

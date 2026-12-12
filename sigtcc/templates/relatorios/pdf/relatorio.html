@@ -16,7 +16,7 @@
   h1 { text-align: center; font-size: 15pt; margin: 10pt 0 4pt; color: #1a1a1a; }
   table.topo { border-collapse: collapse; }
   table.topo td { border: 0; font-size: 10pt; text-align: center; }
-  h2 { font-size: 11pt; margin: 14pt 0 5pt; color: #1967d2; }
+  h2 { font-size: 11pt; margin: 14pt 0 5pt; color: #1967d2; -pdf-keep-with-next: true; }
   p { font-size: 9pt; margin: 0 0 2pt; color: #444444; }
   table { width: 100%; }
   td, th { border: 0; padding: 4pt 5pt; font-size: 8pt; text-align: left; }
@@ -53,23 +53,7 @@
 {% endif %}
 {% for grafico in graficos %}
 <h2>{{ grafico.titulo|default:"Gráfico" }}</h2>
-{% if grafico.legenda %}<p class="legenda-pdf">{% for item in grafico.legenda %}<b><font color="{{ item.cor }}">&mdash;&mdash;&mdash;</font></b> {{ item.rotulo }}&nbsp;&nbsp;&nbsp;&nbsp;{% endfor %}</p>{% endif %}
-<table>
-  {% for linha in grafico.linhas %}
-  <tr>
-    <td class="rotulo-barra">{{ linha.rotulo }}</td>
-    <td class="faixa">
-      {% for barra in linha.barras %}
-      <table><tr>
-        {% if barra.largura %}<td class="cheia" width="{{ barra.largura }}%" style="background-color: {{ barra.cor }};"></td>{% endif %}
-        <td class="vazia" width="{{ barra.resto }}%"></td>
-      </tr></table>
-      {% endfor %}
-    </td>
-    <td class="valor-barra">{% for barra in linha.barras %}{{ barra.texto }}{% if not forloop.last %} · {% endif %}{% endfor %}</td>
-  </tr>
-  {% endfor %}
-</table>
+<img src="{{ grafico.uri }}" width="{{ grafico.largura }}" height="{{ grafico.altura }}">
 {% endfor %}
 <h2>Tabela</h2>
 <table>
