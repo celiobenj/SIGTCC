@@ -24,7 +24,7 @@
     {{ form.atalho_anterior }}{# DF-40-01: troca de atalho descarta as datas do anterior. [US-40][FR-025] #}
     {% include "includes/campo.html" with campo=form.status %}
     {% if mostra_curso %}
-    <div class="campo">
+    <div class="campo campo-largo">
       <label for="id_curso">Curso</label>
       <select class="inp" id="id_curso" name="curso">
         {% for c in cursos %}<option value="{{ c.pk }}"{% if curso == c.pk|stringformat:"d" %} selected{% endif %}>{{ c.cur_nome }}</option>{% endfor %}

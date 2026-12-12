@@ -376,7 +376,7 @@ class TesteApresentacao(TesteRelatorios):
     def test_no_maximo_4_kpis_e_graficos_do_dashboard(self):
         """Heurística 8 e UX-03: nos relatórios com dados, KPIs (até 4) e os gráficos do guia."""
         tipos = {
-            "atividades-docente": {"barras", "agrupado"},
+            "atividades-docente": {"agrupado"},
             "membros-externos": {"pizza"},
             "producao-tccs": {"barras"},
             "artigos": set(),

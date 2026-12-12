@@ -187,8 +187,23 @@ def colunas(rotulos, valores, cor="azul"):
             }
         )
     resumo = "; ".join(f"{rotulo}: {valor}" for rotulo, valor in zip(rotulos, valores))
-    conteudo = {"caixa": f"0 0 {largura} {altura}", "barras": barras, "cor": COR_HEX[cor]}
+    conteudo = {
+        "caixa": f"0 0 {largura} {altura}",
+        "largura": int(largura),
+        "barras": barras,
+        "cor": COR_HEX[cor],
+    }
     return Grafico("colunas", conteudo, resumo)
+
+
+def _linhas_do_rotulo(rotulo):
+    """Rótulo em até duas linhas (primeiro nome e sobrenome final) quando é longo, para os nomes
+    de categorias vizinhas não se encostarem. O texto completo segue no resumo. [UX-03]
+    """
+    palavras = str(rotulo).split()
+    if len(rotulo) <= 14 or len(palavras) < 2:
+        return [str(rotulo)]
+    return [palavras[0], palavras[-1]]
 
 
 def agrupado(rotulos, series):
@@ -200,7 +215,7 @@ def agrupado(rotulos, series):
     largura_bar, folga, base, topo = 24, 4, 160, 24
     maior = max((valor for serie in series for valor in serie["valores"]), default=0) or 1
     largura_grupo = len(series) * largura_bar + (len(series) - 1) * folga
-    passo = largura_grupo + 28
+    passo = max(largura_grupo + 28, 84)
     largura_total = max(320, 20 + passo * len(rotulos))
     grupos = []
     for indice, rotulo in enumerate(rotulos):
@@ -228,6 +243,10 @@ def agrupado(rotulos, series):
                 "barras": barras,
                 "centro": _numero(inicio + largura_grupo / 2),
                 "y_rotulo": base + 16,
+                "linhas": [
+                    {"texto": texto, "y": base + 16 + 13 * posicao}
+                    for posicao, texto in enumerate(_linhas_do_rotulo(rotulo))
+                ],
             }
         )
     resumo = "; ".join(
@@ -236,7 +255,8 @@ def agrupado(rotulos, series):
         for indice, rotulo in enumerate(rotulos)
     )
     conteudo = {
-        "caixa": f"0 0 {largura_total} 190",
+        "caixa": f"0 0 {largura_total} 200",
+        "largura": int(largura_total),
         "grupos": grupos,
         "legenda": [{"rotulo": s["rotulo"], "cor": s["cor"]} for s in series],
     }

@@ -4,13 +4,13 @@
 {% endcomment %}
 <div class="colunas-box">
   <div class="legenda">{% for item in grafico.dados.legenda %}<span><i class="cor-{{ item.cor }}"></i>{{ item.rotulo }}</span>{% endfor %}</div>
-  <svg viewBox="{{ grafico.dados.caixa }}" role="img" aria-label="{{ grafico.resumo }}">
+  <svg viewBox="{{ grafico.dados.caixa }}" style="max-width:{{ grafico.dados.largura }}px" role="img" aria-label="{{ grafico.resumo }}">
     {% for grupo in grafico.dados.grupos %}
       {% for barra in grupo.barras %}
       <rect x="{{ barra.x }}" y="{{ barra.y }}" width="{{ barra.largura }}" height="{{ barra.altura }}" fill="{{ barra.cor }}" rx="2"></rect>
       <text class="valor" x="{{ barra.centro }}" y="{{ barra.y_valor }}">{{ barra.valor }}</text>
       {% endfor %}
-      <text x="{{ grupo.centro }}" y="{{ grupo.y_rotulo }}">{{ grupo.rotulo }}</text>
+      {% for l in grupo.linhas %}<text x="{{ grupo.centro }}" y="{{ l.y }}">{{ l.texto }}</text>{% endfor %}
     {% endfor %}
   </svg>
 </div>

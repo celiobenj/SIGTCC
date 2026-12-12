@@ -482,6 +482,7 @@ a.bloco:hover { border-color: var(--azul-btn); box-shadow: var(--sombra); }
 .filtros.compactos .campo { flex: 1 1 120px; min-width: 0; }
 .filtros.compactos .campo-acao .btn { white-space: nowrap; }
 .filtros.compactos .campo-acao { flex: 0 0 auto; min-width: 0; }
+.filtros.compactos .campo-largo { flex: 2 1 240px; }
 .blocos > [hidden] { display: none; }
 /* UX-08: blocos internos do cartão Defesa de Meu TCC. */
 .bloco-defesa + .bloco-defesa { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--hover); }

@@ -59,6 +59,11 @@ class TestePdfDosRelatorios(TesteRelatorios):
         self.assertIn("<pdf:pagenumber/>", html)
         self.assertIn("<pdf:pagecount/>", html)
 
+    def test_pdf_do_relatorio_tem_cartoes_e_barras(self):
+        _, html = self.capturar("producao-tccs", "?curso=todos")
+        self.assertIn('class="kpi"', html)
+        self.assertNotIn("1px solid #555555", html)
+
     def test_celulas_quebram_link_longo(self):
         """Link ou DOI longo quebra dentro da célula, sem passar da borda da tabela."""
         _, html = self.capturar("artigos", "?curso=todos")
@@ -105,3 +110,33 @@ class TesteFusaoDeColunasDeArtigos(TesteRelatorios):
         self.assertTrue(
             any("Orientador;Veículo;Estrato Qualis/CAPES" in linha for linha in cabecalho)
         )
+
+
+class TesteGraficosNoPdf(TesteRelatorios):
+    """O PDF traz os mesmos gráficos da tela, como barras de células coloridas. [UX-05]"""
+
+    def test_converte_cada_tipo_de_grafico_em_barras(self):
+        from types import SimpleNamespace
+
+        from sigtcc.apps.relatorios import graficos
+
+        itens = [("A", 3, "azul"), ("B", 1, "verde")]
+        todos = [
+            graficos.com_titulo(graficos.barras([("A", 3), ("B", 1)]), "Barras"),
+            graficos.com_titulo(graficos.pizza(itens), "Pizza"),
+            graficos.com_titulo(graficos.colunas(["X", "Y"], [4, 2]), "Colunas"),
+            graficos.com_titulo(
+                graficos.agrupado(
+                    ["Ana Maria Souza"], [{"rotulo": "S", "valores": [2], "cor": "azul"}]
+                ),
+                "Agrupado",
+            ),
+        ]
+        relatorio = SimpleNamespace(todos_os_graficos=lambda: todos)
+        prontos = exportacao.graficos_para_pdf(relatorio)
+        self.assertEqual([g["titulo"] for g in prontos], ["Barras", "Pizza", "Colunas", "Agrupado"])
+        # A maior barra ocupa 100% e a menor, proporcional.
+        self.assertEqual(prontos[0]["linhas"][0]["barras"][0]["largura"], 100)
+        self.assertEqual(prontos[0]["linhas"][1]["barras"][0]["largura"], 33)
+        self.assertEqual(prontos[1]["linhas"][0]["barras"][0]["texto"], "3 (75,0%)")
+        self.assertEqual(prontos[3]["legenda"][0]["rotulo"], "S")

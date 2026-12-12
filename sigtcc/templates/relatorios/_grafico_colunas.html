@@ -3,7 +3,7 @@
   graficos.colunas; sem regra aqui. [UX-03]
 {% endcomment %}
 <div class="colunas-box">
-  <svg viewBox="{{ grafico.dados.caixa }}" role="img" aria-label="{{ grafico.resumo }}">
+  <svg viewBox="{{ grafico.dados.caixa }}" style="max-width:{{ grafico.dados.largura }}px" role="img" aria-label="{{ grafico.resumo }}">
     {% for barra in grafico.dados.barras %}
     <rect x="{{ barra.x }}" y="{{ barra.y }}" width="{{ barra.largura }}" height="{{ barra.altura }}" fill="{{ grafico.dados.cor }}" rx="2"></rect>
     <text class="valor" x="{{ barra.centro }}" y="{{ barra.y_valor }}">{{ barra.valor }}</text>

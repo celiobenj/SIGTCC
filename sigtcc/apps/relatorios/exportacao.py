@@ -17,6 +17,7 @@ from openpyxl.styles import Font, PatternFill
 from sigtcc.apps.cadastro.models import Cursos
 from sigtcc.apps.defesa import pdf
 from sigtcc.apps.defesa.services_documentos import CABECALHO_EST, CABECALHO_UEA
+from sigtcc.apps.relatorios.graficos import COR_HEX
 
 FORMATOS = ("pdf", "csv", "xlsx")
 TIPO_CSV = "text/csv; charset=utf-8"
@@ -185,10 +186,70 @@ def linhas_do_cabecalho(filtros):
     return [CABECALHO_UEA, CABECALHO_EST, f"Curso de {nome}" if nome else NOME_NUCOMP]
 
 
-def _pdf(relatorio, filtros):
-    """Cabeçalho, filtros, KPIs em tabela simples, tabela e sub-listas, sem gráfico e sem link.
+def _hex(cor):
+    """Cor em hexadecimal, a partir do nome (azul, teal...) ou do próprio hexadecimal. [UX-05]"""
+    return COR_HEX.get(cor, cor)
 
-    [FR-020][research R10]
+
+def _barra(valor, maior, cor, texto=None):
+    """Uma barra do PDF: largura em % do maior valor (mínimo visível quando há valor). [UX-05]"""
+    largura = round(valor * 100 / maior) if maior else 0
+    if valor and largura < 2:
+        largura = 2
+    return {"largura": largura, "resto": 100 - largura, "cor": _hex(cor), "texto": texto or valor}
+
+
+def graficos_para_pdf(relatorio):
+    """Os mesmos gráficos da tela como barras horizontais feitas de células coloridas, porque o
+    xhtml2pdf não desenha SVG. Cada gráfico vira `{titulo, legenda, linhas}`; cada linha tem o
+    rótulo e uma ou mais barras. Só reapresenta os números do relatório. [UX-05][UX-03]
+    """
+    prontos = []
+    for grafico in relatorio.todos_os_graficos():
+        dados = grafico.dados
+        legenda, linhas = [], []
+        if grafico.tipo == "barras":
+            maior = max((item["valor"] for item in dados), default=0)
+            linhas = [
+                {"rotulo": i["rotulo"], "barras": [_barra(i["valor"], maior, i["cor"])]}
+                for i in dados
+            ]
+        elif grafico.tipo == "pizza":
+            maior = max((i["valor"] for i in dados["legenda"]), default=0)
+            linhas = [
+                {
+                    "rotulo": i["rotulo"],
+                    "barras": [
+                        _barra(i["valor"], maior, i["cor"], f"{i['valor']} ({i['percentual']}%)")
+                    ],
+                }
+                for i in dados["legenda"]
+            ]
+        elif grafico.tipo == "colunas":
+            maior = max((b["valor"] for b in dados["barras"]), default=0)
+            linhas = [
+                {"rotulo": b["rotulo"], "barras": [_barra(b["valor"], maior, dados["cor"])]}
+                for b in dados["barras"]
+            ]
+        elif grafico.tipo == "agrupado":
+            maior = max((b["valor"] for g in dados["grupos"] for b in g["barras"]), default=0)
+            legenda = [{"rotulo": i["rotulo"], "cor": _hex(i["cor"])} for i in dados["legenda"]]
+            linhas = [
+                {
+                    "rotulo": g["rotulo"],
+                    "barras": [_barra(b["valor"], maior, b["cor"]) for b in g["barras"]],
+                }
+                for g in dados["grupos"]
+            ]
+        if linhas:
+            prontos.append({"titulo": grafico.titulo, "legenda": legenda, "linhas": linhas})
+    return prontos
+
+
+def _pdf(relatorio, filtros):
+    """Cabeçalho, filtros, KPIs em cartões, gráficos em barras, tabela e sub-listas, sem link.
+
+    [FR-020][research R10][UX-05]
     """
     return pdf.gerar_pdf(
         TEMPLATE_PDF,
@@ -197,6 +258,7 @@ def _pdf(relatorio, filtros):
             "cabecalho_linhas": linhas_do_cabecalho(filtros),
             "relatorio": relatorio,
             "filtros": filtros,
+            "graficos": graficos_para_pdf(relatorio),
             "linhas": relatorio.linhas_prontas(),
             "totais": relatorio.totais_prontos(),
             "sublistas": sublistas_para_arquivo(relatorio),

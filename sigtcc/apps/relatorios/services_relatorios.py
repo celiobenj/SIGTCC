@@ -328,19 +328,6 @@ def _kpis_de_atividades(filtros, linhas):
     )
 
 
-def _grafico_de_bancas(filtros, linhas):
-    """Bancas por docente, só na gestão e só com quem tem banca; sem nenhuma, sem gráfico.
-
-    [US-31][FR-072]
-    """
-    itens = [
-        (linha.valores["docente"], linha.valores["bancas"])
-        for linha in linhas
-        if linha.valores["bancas"]
-    ]
-    return graficos.barras(itens) if filtros.gestao and itens else None
-
-
 def _graficos_de_atividades(filtros, linhas):
     """Gestão: barras agrupadas por docente (Orientações, Coorientações, Bancas); visão de um só
     docente: pizza da composição das atividades. [UX-03]
@@ -426,7 +413,8 @@ def atividades_docente(usuario, filtros):
         colunas=_COLUNAS_ATIVIDADES,
         linhas=tuple(linhas),
         kpis=_kpis_de_atividades(filtros, linhas),
-        grafico=_grafico_de_bancas(filtros, linhas),
+        # Sem o gráfico de bancas por docente (decisão da revisão): o gráfico de atividades já
+        # mostra as bancas ao lado das orientações. [US-31]
         graficos=_graficos_de_atividades(filtros, linhas),
         como_calculado=mensagens.COMO_ATIVIDADES,
         tem_registros=doc_id is not None or alguem_ativo,
