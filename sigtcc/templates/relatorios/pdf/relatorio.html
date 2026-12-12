@@ -19,7 +19,8 @@
   h2 { font-size: 11pt; margin: 12pt 0 4pt; }
   p { font-size: 9pt; margin: 0 0 2pt; }
   table { width: 100%; border-collapse: collapse; }
-  td, th { border: 1px solid #555555; padding: 3pt; font-size: 8pt; text-align: left; -pdf-word-wrap: CJK; }
+  td, th { border: 1px solid #555555; padding: 3pt; font-size: 8pt; text-align: left; }
+  td.quebra { -pdf-word-wrap: CJK; }
   th { background-color: #eeeeee; }
   td.num, th.num { text-align: right; }
   tr.destaque td { font-weight: bold; background-color: #fef7e0; }
@@ -42,7 +43,7 @@
 <table>
   <tr>{% for coluna in relatorio.colunas %}<th{% if coluna.numerica %} class="num"{% endif %}>{{ coluna.rotulo }}</th>{% endfor %}</tr>
   {% for linha in linhas %}
-  <tr{% if linha.destaque %} class="destaque"{% endif %}>{% for celula in linha.celulas %}<td{% if celula.numerica %} class="num"{% endif %}>{{ celula.texto }}</td>{% endfor %}</tr>
+  <tr{% if linha.destaque %} class="destaque"{% endif %}>{% for celula in linha.celulas %}<td{% if celula.numerica %} class="num"{% elif celula.sem_quebra_natural %} class="quebra"{% endif %}>{{ celula.texto }}</td>{% endfor %}</tr>
   {% endfor %}
   {% for linha in totais %}
   <tr class="total">{% for celula in linha.celulas %}<td{% if celula.numerica %} class="num"{% endif %}>{{ celula.texto }}</td>{% endfor %}</tr>

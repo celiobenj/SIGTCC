@@ -43,6 +43,14 @@ class Celula:
     url: str | None = None
     numerica: bool = False
 
+    @property
+    def sem_quebra_natural(self):
+        """Texto longo sem espaço (URL, DOI, código): no PDF precisa quebrar dentro da célula.
+        Texto comum não entra, para não partir palavras. [UX-05]
+        """
+        texto = str(self.texto or "")
+        return len(texto) >= 30 and not any(c.isspace() for c in texto)
+
 
 def link_seguro(valor):
     """Célula do Link ou DOI: abre fora do sistema só com `https` e netloc, sem espaços nem

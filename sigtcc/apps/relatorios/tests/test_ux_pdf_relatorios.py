@@ -12,6 +12,7 @@ from django.urls import reverse
 
 from sigtcc.apps.cadastro.models import Cursos
 from sigtcc.apps.relatorios import exportacao
+from sigtcc.apps.relatorios.estrutura import Celula
 from sigtcc.apps.relatorios.tests.apoio_relatorios import TesteRelatorios, cenario_hostil
 
 
@@ -61,7 +62,16 @@ class TestePdfDosRelatorios(TesteRelatorios):
     def test_celulas_quebram_link_longo(self):
         """Link ou DOI longo quebra dentro da célula, sem passar da borda da tabela."""
         _, html = self.capturar("artigos", "?curso=todos")
-        self.assertIn("-pdf-word-wrap: CJK", html)
+        self.assertIn("td.quebra { -pdf-word-wrap: CJK; }", html)
+        self.assertNotIn(
+            "text-align: left; -pdf-word-wrap",
+            html,
+        )
+        # Só texto longo sem espaço quebra; palavras comuns não são partidas.
+        longa = "https://doi.org/10.5753/" + "1234567890" * 3
+        self.assertTrue(Celula(longa).sem_quebra_natural)
+        self.assertFalse(Celula("Engenharia de Computação").sem_quebra_natural)
+        self.assertFalse(Celula("Computação").sem_quebra_natural)
 
     def test_pdf_real_e_csv_sem_cabecalho_institucional(self):
         pdf = self.client.get(
